@@ -111,7 +111,29 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
 .dpad .l { grid-column: 1; grid-row: 2; }
 .dpad .d { grid-column: 2; grid-row: 2; }
 .dpad .r { grid-column: 3; grid-row: 2; }
-@media (hover: none) and (pointer: coarse) { .pad { display: flex; } .help { display: none; } }
+.cheat {
+  position: absolute; top: calc(78px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+  width: 236px; padding: 12px 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--night) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--snow) 14%, transparent);
+  font-size: 13px; pointer-events: none;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.cheat h3 { margin: 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--aurora); font-weight: 800; }
+.cheat .row { display: flex; justify-content: space-between; gap: 8px; }
+.cheat .row kbd { font-family: var(--font-body); font-weight: 800; color: var(--snow); letter-spacing: .08em; }
+.cheat .row span { color: var(--snow-shade); text-align: right; }
+.cheat .row span b { color: var(--berry); font-weight: 800; }
+.cheat .sep { height: 1px; background: color-mix(in srgb, var(--snow) 14%, transparent); margin-block: 2px; }
+.pauseBtn {
+  position: absolute; top: calc(70px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  font: 800 16px var(--font-body); color: var(--ink);
+  background: color-mix(in srgb, var(--snow) 82%, transparent);
+}
+.pauseBtn:focus-visible { outline: 3px solid var(--snow); outline-offset: 3px; }
+@media (hover: none) and (pointer: coarse) { .pad { display: flex; } .help, .cheat { display: none; } }
+@media (max-width: 700px) { .cheat { display: none; } }
 @media (prefers-reduced-motion: reduce) { button.go { transition: none; } }
 </style>
 
@@ -128,7 +150,43 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
     </div>
   </div>
 
-  <div class="help"><kbd>Пробел</kbd> прыжок, в воздухе ещё раз — двойной · <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> в воздухе — трюки</div>
+  <div class="help"><kbd>Пробел</kbd> прыжок, в воздухе ещё раз — двойной · <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> в воздухе — трюки · <kbd>P</kbd> пауза</div>
+
+  <div class="cheat" id="cheat" hidden aria-hidden="true">
+    <h3>Трюки в прыжке</h3>
+    <div class="row"><kbd>↑</kbd><span>бэкфлип <b>100</b></span></div>
+    <div class="row"><kbd>↓</kbd><span>фронтфлип <b>100</b></span></div>
+    <div class="row"><kbd>→</kbd><span>шуви <b>60</b></span></div>
+    <div class="row"><kbd>←</kbd><span>грэб <b>50</b></span></div>
+    <div class="sep"></div>
+    <h3>Комбо</h3>
+    <div class="row"><kbd>→ → ←</kbd><span>Пурга <b>+250</b></span></div>
+    <div class="row"><kbd>↑ ↑</kbd><span>Двойной бэкфлип <b>+200</b></span></div>
+    <div class="row"><kbd>↓ ↑</kbd><span>Олений рог <b>+150</b></span></div>
+    <div class="row"><kbd>← → ← →</kbd><span>Северное сияние <b>+500</b></span></div>
+  </div>
+
+  <button class="pauseBtn" id="pauseBtn" hidden aria-label="Пауза">❚❚</button>
+
+  <div class="panel" id="pausePanel" hidden>
+    <h1>Пауза</h1>
+    <h2>Трюки в прыжке</h2>
+    <div class="keys">
+      <kbd>↑</kbd><span>бэкфлип <b>100</b></span>
+      <kbd>↓</kbd><span>фронтфлип <b>100</b></span>
+      <kbd>→</kbd><span>шуви <b>60</b></span>
+      <kbd>←</kbd><span>грэб <b>50</b></span>
+    </div>
+    <h2>Комбо за один прыжок</h2>
+    <div class="keys">
+      <kbd>→ → ←</kbd><span>Пурга <b>+250</b></span>
+      <kbd>↑ ↑</kbd><span>Двойной бэкфлип <b>+200</b></span>
+      <kbd>↓ ↑</kbd><span>Олений рог <b>+150</b></span>
+      <kbd>← → ← →</kbd><span>Северное сияние <b>+500</b></span>
+    </div>
+    <p>Каждый трюк в прыжке умножает очки. Пробел, P или кнопка ниже — продолжить.</p>
+    <button class="go" id="resumeBtn">Продолжить</button>
+  </div>
 
   <div class="pad" id="pad">
     <button class="jump" id="padJump" aria-label="Прыжок">Прыжок</button>
@@ -325,31 +383,50 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       $('overScore').textContent = sc.toLocaleString('ru-RU') + ' очков';
       $('overNote').textContent = `${(s.dist / 1000).toFixed(2)} км · уровень ${s.level} · трюков ${s.tricks} · отскоков ${s.bounces} · морошки ${s.berryCount}` + (isBest ? ' · новый рекорд!' : '');
       $('overPanel').hidden = false;
+      $('cheat').hidden = true; $('pauseBtn').hidden = true;
       mode = 'over';
       $('againBtn').focus();
     }, 1200);
   }
 
   function start() {
-    reset(); mode = 'play';
-    $('startPanel').hidden = true; $('overPanel').hidden = true;
-    cv.focus && cv.blur();
+    reset(); mode = 'play'; paused = false;
+    $('startPanel').hidden = true; $('overPanel').hidden = true; $('pausePanel').hidden = true;
+    $('cheat').hidden = false; $('pauseBtn').hidden = false;
+    document.activeElement && document.activeElement.blur();
   }
+
+  let paused = false;
+  const playing = () => mode === 'play' && !paused;
+  function setPause(v) {
+    if (mode !== 'play' || state.dead) return;
+    paused = v;
+    $('pausePanel').hidden = !v;
+    $('pauseBtn').textContent = v ? '▶' : '❚❚';
+    if (v) $('resumeBtn').focus(); else document.activeElement && document.activeElement.blur();
+  }
+  $('pauseBtn').addEventListener('click', e => { e.stopPropagation(); setPause(!paused); });
+  $('resumeBtn').addEventListener('click', e => { e.stopPropagation(); setPause(false); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
   $('startBtn').addEventListener('click', e => { e.stopPropagation(); start(); });
   $('againBtn').addEventListener('click', e => { e.stopPropagation(); start(); });
   const KEYS = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' };
   addEventListener('keydown', e => {
-    if (e.code === 'Space') {
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (mode === 'play') { e.preventDefault(); setPause(!paused); }
+    } else if (e.code === 'Space') {
       if (mode !== 'play') return; // пробел жмёт кнопку на панели
-      e.preventDefault(); if (!e.repeat) jump();
+      e.preventDefault();
+      if (e.repeat) return;
+      if (paused) setPause(false); else jump();
     } else if (KEYS[e.code]) {
       e.preventDefault();
-      if (mode === 'play' && !e.repeat) trick(KEYS[e.code]);
+      if (playing() && !e.repeat) trick(KEYS[e.code]);
     }
   });
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') jump(); });
-  $('padJump').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') jump(); });
-  document.querySelectorAll('.dpad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') trick(b.dataset.k); }));
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (playing()) jump(); });
+  $('padJump').addEventListener('pointerdown', e => { e.preventDefault(); if (playing()) jump(); });
+  document.querySelectorAll('.dpad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (playing()) trick(b.dataset.k); }));
 
   // ---------- логика ----------
   function update(dt) {
@@ -875,7 +952,8 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.033, (now - last) / 1000); last = now;
-    update(dt); draw();
+    if (!paused) update(dt);
+    draw();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
