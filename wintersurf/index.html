@@ -217,7 +217,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       <kbd>↓ ↑</kbd><span>Олений рог <b>+150</b></span>
       <kbd>← → ← →</kbd><span>Северное сияние <b>+500</b></span>
     </div>
-    <p>Каждый трюк в прыжке умножает очки: три трюка — ×3. Не докрутил флип до земли — падаешь. Упал сверху на камень — жми прыжок и отскочишь <b style="color:var(--berry)">+50</b>.</p>
+    <p>Комбо набирай быстро: трюки стартуют, когда закончишь ввод. Каждый трюк в прыжке умножает очки: три трюка — ×3. Не докрутил флип до земли — падаешь. Упал сверху на камень — жми прыжок и отскочишь <b style="color:var(--berry)">+50</b>.</p>
     <button class="go" id="startBtn">Погнали</button>
   </div>
 
@@ -257,7 +257,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
     U: { name: 'Бэкфлип', dur: 0.5, pts: 100, flip: -1 },
     D: { name: 'Фронтфлип', dur: 0.5, pts: 100, flip: 1 },
     R: { name: 'Шуви', dur: 0.38, pts: 60, shuv: true },
-    L: { name: 'Грабчик', dur: 0.38, pts: 50, grab: true },
+    L: { name: 'Грабчик', dur: 0.3, pts: 50, grab: true }, // короткий тап ← в комбо; удержание считается отдельно
   };
   const COMBOS = [
     { seq: 'LRLR', name: 'Северное сияние', pts: 500 },
@@ -299,6 +299,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       berryCount: 0, tricks: 0, bounces: 0,
       pressT: -9, perch: null, autoDouble: 0, autoRelease: 0,
       feats: [], rampCount: 0, base: 0, names: [], grab: null, gvy: 0,
+      buf: '', bufT: 0, lHeld: false, lDownT: 0,
       dead: false, deadT: 0, fall: null,
     };
   }
@@ -360,19 +361,36 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       s.svy = -JUMP2; s.jumps = 2;
     }
   }
+  // стрелки сначала копятся в буфер: трюки стартуют, когда ввод закончен,
+  // чтобы комбо успело считаться целиком
+  const COMBO_WINDOW = 0.22;
   function trick(key) {
     const s = state;
-    if (key === 'L') { grabStart(); return; }
-    if (s.dead || !s.sAir || s.perch) return;
-    if (s.queue.length < 3) { s.queue.push(key); s.inputs += key; }
+    if (s.dead || !s.sAir || s.perch || s.buf.length >= 4) return;
+    s.buf += key; s.bufT = s.t; s.inputs += key;
+    if (key === 'L') { s.lHeld = true; s.lDownT = s.t; }
   }
+  function resolveBuf() {
+    const s = state, seq = s.buf;
+    s.buf = '';
+    const cb = COMBOS.find(c => c.seq === seq);
+    const keys = [...seq];
+    if (!cb && keys[keys.length - 1] === 'L' && s.lHeld) {
+      // последняя ← всё ещё зажата — это удержание грабчика
+      keys.pop(); s.queue.push(...keys); grabStart();
+      return;
+    }
+    if (cb) popup(sxScreen(), s.sy - 175 * S(), cb.name + '!', 'комбо считано', '#ffd34d');
+    s.queue.push(...keys);
+  }
+  function releaseL() { state.lHeld = false; grabEnd(); }
   // грабчик держится, пока зажата ←; очки за каждую секунду
   const GRAB_RATE = 120;
   const grabPts = t => Math.round(20 + t * GRAB_RATE);
   function grabStart() {
     const s = state;
     if (s.dead || !s.sAir || s.perch || s.grab) return;
-    s.grab = { t: 0 }; s.inputs += 'L';
+    s.grab = { t: Math.max(0, s.t - s.lDownT) };
   }
   function grabEnd() {
     const s = state;
@@ -393,7 +411,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
 
   function land() {
     const s = state;
-    grabEnd();
+    grabEnd(); s.buf = '';
     if (s.cur && curProgress() >= (MOVES[s.cur.key].flip ? 0.8 : 0.6)) { s.done += s.cur.key; s.base += MOVES[s.cur.key].pts; s.names.push(MOVES[s.cur.key].name); }
     const done = s.done;
     if (done.length) {
@@ -411,7 +429,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   function die(reason) {
     const s = state, k = S();
     if (s.dead) return;
-    if (mode === 'attract') { s.cur = null; s.queue = []; s.done = ''; s.base = 0; s.names = []; s.inputs = ''; s.grab = null; return; }
+    if (mode === 'attract') { s.cur = null; s.queue = []; s.done = ''; s.base = 0; s.names = []; s.inputs = ''; s.grab = null; s.buf = ''; return; }
     s.dead = true; s.deadT = 0; s.perch = null; s.grab = null;
     s.fall = { x: sxScreen(), y: s.sy - 34 * k, vx: 240, vy: -460, r: 0, bx: sxScreen(), by: s.sy, bvx: 380, bvy: -300, br: 0 };
     const sc = score();
@@ -463,13 +481,13 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       if (playing() && !e.repeat) trick(KEYS[e.code]);
     }
   });
-  addEventListener('keyup', e => { if (e.code === 'ArrowLeft') grabEnd(); });
-  addEventListener('blur', () => grabEnd());
+  addEventListener('keyup', e => { if (e.code === 'ArrowLeft') releaseL(); });
+  addEventListener('blur', () => releaseL());
   cv.addEventListener('pointerdown', e => { e.preventDefault(); if (playing()) jump(); });
   $('padJump').addEventListener('pointerdown', e => { e.preventDefault(); if (playing()) jump(); });
   document.querySelectorAll('.dpad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (playing()) trick(b.dataset.k); }));
   const grabBtn = document.querySelector('.dpad .l');
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => grabBtn.addEventListener(ev, () => grabEnd()));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => grabBtn.addEventListener(ev, () => releaseL()));
 
   // ---------- логика ----------
   function update(dt) {
@@ -518,7 +536,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       }
     }
     if (mode === 'attract' && s.autoDouble && s.t > s.autoDouble) { s.autoDouble = 0; jump(); }
-    if (mode === 'attract' && s.autoRelease && s.t > s.autoRelease) { s.autoRelease = 0; grabEnd(); }
+    if (mode === 'attract' && s.autoRelease && s.t > s.autoRelease) { s.autoRelease = 0; releaseL(); }
 
     // сёрфер
     const gy = ground(sxW);
@@ -528,6 +546,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       if (s.perch.t > 0.25) die('perch');
     } else if (s.sAir) {
       s.svy += G * dt; s.sy += s.svy * dt;
+      if (s.buf && (s.t - s.bufT > COMBO_WINDOW || s.buf.length >= 4)) resolveBuf();
       if (!s.cur && s.queue.length) s.cur = { key: s.queue.shift(), t: 0 };
       if (s.cur) {
         s.cur.t += dt;
@@ -929,7 +948,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
     if (!c) return { rot: 0, spin: 0, grab };
     const m = MOVES[c.key], p = Math.min(1, c.t / m.dur);
     const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-    return { rot: m.flip ? m.flip * e * Math.PI * 2 : 0, spin: m.shuv ? e * Math.PI * 2 : 0, grab };
+    return { rot: m.flip ? m.flip * e * Math.PI * 2 : 0, spin: m.shuv ? e * Math.PI * 2 : 0, grab: Math.max(grab, m.grab ? Math.sin(p * Math.PI) : 0) };
   }
 
   function mukluk(fx, k) {
