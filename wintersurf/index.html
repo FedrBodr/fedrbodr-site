@@ -363,7 +363,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   }
   // стрелки сначала копятся в буфер: трюки стартуют, когда ввод закончен,
   // чтобы комбо успело считаться целиком
-  const COMBO_WINDOW = 0.22;
+  const COMBO_WINDOW = 0.12;
   function trick(key) {
     const s = state;
     if (s.dead || !s.sAir || s.perch || s.buf.length >= 4) return;
