@@ -35,3 +35,10 @@ test('privacy policy covers game events and the best score key', () => {
   assert.match(privacy, /href="\/wintersurf\/"/);
   assert.match(privacy, /tundrosurf-best-score/);
 });
+
+test('metrics export tool stays off the hosting and keeps the token out of argv', () => {
+  const tool = read('tools/wintersurf-stats.py');
+  assert.doesNotMatch(read('deploy.sh'), /tools\//);
+  assert.match(tool, /metrika\.py/);
+  assert.doesNotMatch(tool, /OAuth|token=|Authorization/);
+});
