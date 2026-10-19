@@ -3,7 +3,8 @@
 
 Запуск: python3 tools/wintersurf-stats.py <папка> [дней=30]
 Токен читает клиент из скилла yandex-metrika (~/.agents/skills/yandex-metrika/scripts/metrika.py);
-в аргументы и в файлы он не попадает. Файлы: summary, daily, runs (разрезы забегов), audience (кто заходит) — массивы строк-объектов.
+в аргументы и в файлы он не попадает. Файлы: summary, daily, runs (разрезы забегов), audience (кто заходит) — массивы строк-объектов;
+data.json — всё вместе со временем выгрузки, его читает страница /wintersurf/stats/.
 """
 import datetime
 import json
@@ -127,6 +128,11 @@ def main():
         with open(os.path.join(folder, f'{name}.json'), 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False)
         print(f'{name}: {len(data)} строк')
+
+    # Всё вместе — для страницы fedrbodr.com/wintersurf/stats/
+    combined = {'generated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), **files}
+    with open(os.path.join(folder, 'data.json'), 'w', encoding='utf-8') as f:
+        json.dump(combined, f, ensure_ascii=False)
 
 
 if __name__ == '__main__':

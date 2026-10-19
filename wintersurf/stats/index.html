@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Тундросёрф: метрики</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Golos+Text:wght@400;600;800&display=swap">
+<style>
+/* Сводка сверху, дальше карточки по вопросам: когда играют, где падают, кто приходит. Полярная ночь, как в игре. */
+:root {
+  --night: #0b1530;
+  --night-deep: #050a1c;
+  --panel: #0f1c3d;
+  --line: #22335f;
+  --snow: #e8f1ff;
+  --snow-shade: #a9bde0;
+  --aurora: #5cf2b0;
+  --berry: #ffa63d;
+  --font-display: "Rubik Mono One", "Arial Black", Impact, sans-serif;
+  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; background: var(--night-deep); color: var(--snow); font: 400 15px/1.5 var(--font-body); }
+main { max-width: 1100px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+h1 { margin: 0; font: 400 clamp(22px, 5vw, 34px)/1.1 var(--font-display); text-wrap: balance; }
+h1 em { font-style: normal; color: var(--aurora); }
+h2 { margin: 0; font-size: 15px; font-weight: 800; }
+h3 { margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--aurora); font-weight: 800; }
+p { margin: 0; }
+.lede { color: var(--snow-shade); max-width: 65ch; }
+.fresh { font-size: 13px; color: var(--snow-shade); }
+.fresh b { color: var(--snow); font-weight: 600; }
+.fresh.stale b { color: var(--berry); }
+a { color: var(--aurora); }
+section { display: flex; flex-direction: column; gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.tile, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+.tile { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.tile span { font-size: 13px; color: var(--snow-shade); }
+.tile b { font: 800 28px/1.15 var(--font-body); font-variant-numeric: tabular-nums; }
+.tile.main b { color: var(--aurora); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.card.wide { grid-column: 1 / -1; }
+.grid.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.note { font-size: 13px; color: var(--snow-shade); }
+.empty { font-size: 13px; color: var(--snow-shade); opacity: .8; padding: 6px 0; }
+.bars { display: flex; flex-direction: column; gap: 6px; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3rem; gap: 10px; align-items: center; font-size: 13px; }
+.bar .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar .track { height: 10px; background: rgba(232, 241, 255, .06); border-radius: 5px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; border-radius: 5px; background: var(--aurora); min-width: 2px; }
+.bar.alt .fill { background: var(--berry); }
+.bar .val { text-align: right; font-variant-numeric: tabular-nums; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--snow-shade); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.tip { position: absolute; top: 6px; pointer-events: none; background: var(--night); border: 1px solid var(--line); border-radius: 10px;
+  padding: 6px 10px; font-size: 12px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.tip .d { color: var(--snow-shade); }
+.error { background: var(--panel); border: 1px solid var(--berry); border-radius: 14px; padding: 14px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Тундросёрф: <em>метрики</em></h1>
+    <p class="lede">Последние 30 дней на <a href="/wintersurf/">fedrbodr.com/wintersurf</a>. Считаются только игроки, принявшие cookie; счётчик на игре работает с 19 октября 2026.</p>
+    <p class="fresh" id="fresh">Загружаю данные…</p>
+  </header>
+
+  <div class="error" id="error" hidden>Не получилось загрузить данные. Обнови страницу через минуту; если не помогло — выгрузка с Мака давно не запускалась.</div>
+
+  <section class="tiles" aria-label="Сводка">
+    <div class="tile main"><span>Игроки</span><b data-k="players">—</b></div>
+    <div class="tile"><span>Забеги</span><b data-k="runs">—</b></div>
+    <div class="tile"><span>Забегов на игрока</span><b data-k="per_player">—</b></div>
+    <div class="tile"><span>Пошли на второй забег</span><b data-k="retry">—</b></div>
+    <div class="tile"><span>Средние очки</span><b data-k="avg_score">—</b></div>
+    <div class="tile"><span>Лучший счёт</span><b data-k="best_score">—</b></div>
+  </section>
+
+  <section>
+    <div class="card wide" id="by-day">
+      <h2>По дням</h2>
+      <div class="legend"><span><i style="background:var(--aurora)"></i>Забеги</span><span><i style="background:var(--berry)"></i>Игроки</span><span><i style="background:var(--snow-shade)"></i>Зашли на страницу</span></div>
+      <div class="chart" id="daily"></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Где сложно</h3>
+    <div class="grid">
+      <div class="card"><h2>Отчего падают</h2><p class="note">Причина конца забега.</p><div class="bars" data-src="runs" data-kind="deaths"></div></div>
+      <div class="card"><h2>На каком уровне падают</h2><p class="note">Уровень меняется каждые 300 м.</p><div class="bars" data-src="runs" data-kind="levels"></div></div>
+      <div class="card"><h2>Очки за забег</h2><p class="note">Сколько забегов закончилось с таким счётом.</p><div class="bars" data-src="runs" data-kind="scores"></div></div>
+      <div class="card"><h2>Дистанция</h2><p class="note">Сколько проехали до падения.</p><div class="bars" data-src="runs" data-kind="distance"></div></div>
+      <div class="card"><h2>Какой по счёту забег</h2><p class="note">Старты по номеру забега за визит: сколько пробуют ещё раз.</p><div class="bars" data-src="runs" data-kind="run_number"></div></div>
+      <div class="card"><h2>Комбо</h2><p class="note">Сколько раз комбо засчитали при приземлении.</p><div class="bars" data-src="runs" data-kind="combos"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Кто играет</h3>
+    <div class="grid four">
+      <div class="card"><h2>Откуда</h2><p class="note">Посетители страницы игры по городам.</p><div class="bars alt" data-src="audience" data-kind="geo"></div></div>
+      <div class="card"><h2>Как пришли</h2><p class="note">Последний значимый источник визита.</p><div class="bars alt" data-src="audience" data-kind="source"></div></div>
+      <div class="card"><h2>Устройство</h2><p class="note">Посетители по типу устройства.</p><div class="bars alt" data-src="audience" data-kind="device"></div></div>
+      <div class="card"><h2>Чем управляют</h2><p class="note">Старты с тачскрина и с клавиатуры.</p><div class="bars" data-src="runs" data-kind="input"></div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var EMPTY = 'Пока пусто: появится, когда сыграют первые игроки, принявшие cookie.';
+  var nf = new Intl.NumberFormat('ru-RU');
+  var fmt = function (v) { return nf.format(Math.round(Number(v) || 0)); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function ago(iso) {
+    var min = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (min < 2) return 'только что';
+    if (min < 60) return min + ' мин назад';
+    var h = Math.round(min / 60);
+    if (h < 48) return h + ' ч назад';
+    return Math.round(h / 24) + ' дн назад';
+  }
+
+  function tiles(d) {
+    var s = d.summary[0] || {};
+    var starts = function (r) { var x = d.runs.filter(function (q) { return q.kind === 'run_number' && String(q.label) === r; })[0]; return x ? x.n : 0; };
+    var v = {
+      players: fmt(s.players), runs: fmt(s.runs), avg_score: fmt(s.avg_score), best_score: fmt(s.best_score),
+      per_player: s.players ? String(Math.round(s.runs / s.players * 10) / 10).replace('.', ',') : '0',
+      retry: starts('1') ? Math.round(starts('2') / starts('1') * 100) + '%' : '0%'
+    };
+    document.querySelectorAll('[data-k]').forEach(function (b) { b.textContent = v[b.dataset.k]; });
+  }
+
+  function bars(d) {
+    document.querySelectorAll('.bars').forEach(function (box) {
+      var src = box.dataset.src, key = src === 'audience' ? 'visitors' : 'n';
+      var rows = d[src].filter(function (r) { return r.kind === box.dataset.kind; }).sort(function (a, b) { return a.ord - b.ord; });
+      box.replaceChildren();
+      if (!rows.length) { box.append(el('div', 'empty', EMPTY)); return; }
+      var max = Math.max.apply(null, rows.map(function (r) { return Number(r[key]) || 0; })) || 1;
+      rows.forEach(function (r) {
+        var line = el('div', 'bar' + (box.classList.contains('alt') ? ' alt' : ''));
+        var lab = el('span', 'lab', String(r.label)); lab.title = String(r.label);
+        var track = el('span', 'track'), fill = el('span', 'fill');
+        fill.style.width = (Number(r[key]) / max * 100) + '%';
+        track.append(fill);
+        line.append(lab, track, el('span', 'val', fmt(r[key])));
+        box.append(line);
+      });
+    });
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; }
+
+  function daily(d) {
+    var box = document.getElementById('daily');
+    box.replaceChildren();
+    var rows = d.daily.map(function (r) { return { day: r.day, runs: +r.runs || 0, players: +r.players || 0, visitors: +r.visitors || 0 }; });
+    if (!rows.some(function (r) { return r.runs || r.visitors; })) box.append(el('div', 'empty', EMPTY));
+    var W = Math.max(300, box.clientWidth), H = 220, m = { t: 12, r: 8, b: 26, l: 34 };
+    var top = Math.max(4, Math.max.apply(null, rows.map(function (r) { return Math.max(r.runs, r.players, r.visitors); })));
+    var step = Math.pow(10, Math.floor(Math.log10(top))); var niceTop = Math.ceil(top / step) * step;
+    var y = function (v) { return H - m.b - v / niceTop * (H - m.t - m.b); };
+    var band = (W - m.l - m.r) / rows.length, bw = band * 0.7;
+    var x = function (i) { return m.l + i * band + (band - bw) / 2; };
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Забеги, игроки и посетители по дням' }, box);
+    for (var t = 0; t <= 4; t++) {
+      var v = niceTop / 4 * t, yy = y(v);
+      svgEl('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: '#22335f' }, svg);
+      svgEl('text', { x: m.l - 6, y: yy + 4, 'text-anchor': 'end', fill: '#a9bde0', 'font-size': 11 }, svg).textContent = fmt(v);
+    }
+    var every = Math.ceil(rows.length / Math.max(2, Math.floor(W / 70)));
+    rows.forEach(function (r, i) {
+      if (r.runs) svgEl('rect', { x: x(i), width: bw, y: y(r.runs), height: y(0) - y(r.runs), rx: 3, fill: '#5cf2b0' }, svg);
+      if (i % every === 0) svgEl('text', { x: x(i) + bw / 2, y: H - 8, 'text-anchor': 'middle', fill: '#a9bde0', 'font-size': 11 }, svg).textContent = r.day.slice(8, 10) + '.' + r.day.slice(5, 7);
+    });
+    var path = function (k) { return rows.map(function (r, i) { return (i ? 'L' : 'M') + (x(i) + bw / 2) + ',' + y(r[k]); }).join(''); };
+    svgEl('path', { d: path('visitors'), fill: 'none', stroke: '#a9bde0', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg);
+    svgEl('path', { d: path('players'), fill: 'none', stroke: '#ffa63d', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    var tip = el('div', 'tip'); tip.hidden = true; box.append(tip);
+    rows.forEach(function (r, i) {
+      var hit = svgEl('rect', { x: m.l + i * band, width: band, y: m.t, height: H - m.t - m.b, fill: 'transparent' }, svg);
+      hit.addEventListener('mousemove', function (ev) {
+        tip.replaceChildren(el('div', 'd', r.day.split('-').reverse().join('.')), el('div', null, 'Забеги: ' + fmt(r.runs)),
+          el('div', null, 'Игроки: ' + fmt(r.players)), el('div', null, 'Зашли: ' + fmt(r.visitors)));
+        tip.hidden = false;
+        var b = box.getBoundingClientRect();
+        tip.style.left = Math.min(Math.max(0, ev.clientX - b.left + 12), b.width - tip.offsetWidth) + 'px';
+      });
+      hit.addEventListener('mouseleave', function () { tip.hidden = true; });
+    });
+  }
+
+  var data = null;
+  function render() { if (data) { tiles(data); bars(data); daily(data); } }
+  var resizeT;
+  addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { if (data) daily(data); }, 150); });
+
+  fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      data = d; render();
+      var fresh = document.getElementById('fresh');
+      fresh.replaceChildren(document.createTextNode('Данные из Яндекс.Метрики обновлены '), el('b', null, ago(d.generated_at)),
+        document.createTextNode(' · выгрузка каждые 2 часа, пока включён Мак.'));
+      if (Date.now() - new Date(d.generated_at) > 26 * 3600 * 1000) fresh.classList.add('stale');
+    })
+    .catch(function () { document.getElementById('error').hidden = false; document.getElementById('fresh').textContent = ''; });
+})();
+</script>
+</body>
+</html>

@@ -42,3 +42,15 @@ test('metrics export tool stays off the hosting and keeps the token out of argv'
   assert.match(tool, /metrika\.py/);
   assert.doesNotMatch(tool, /OAuth|token=|Authorization/);
 });
+
+test('stats page is deployed, unindexed and reads data.json uploaded by the publish tool', () => {
+  const page = read('wintersurf/stats/index.html');
+  assert.match(page, /^<!doctype html>/);
+  assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(page, /fetch\('data\.json/);
+  assert.match(read('deploy.sh'), /"wintersurf\/stats\/index\.html"/);
+  assert.doesNotMatch(read('sitemap.xml'), /wintersurf\/stats/);
+  const publish = read('tools/wintersurf-stats-publish.sh');
+  assert.match(publish, /wintersurf\/stats\/data\.json\.uploading/);
+  assert.match(publish, /export PATH="\/opt\/homebrew\/bin/);
+});
