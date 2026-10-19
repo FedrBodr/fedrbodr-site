@@ -6,6 +6,7 @@
 <meta name="description" content="Тундросёрф — браузерная игра: олень тянет сёрфера в кухлянке по ночной тундре, прыгай через камни и крути трюки.">
 <link rel="canonical" href="https://fedrbodr.com/wintersurf/">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+<script src="/wintersurf/analytics.js" defer></script>
 <title>Тундросёрф</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Golos+Text:wght@400;600;800&display=swap">
@@ -216,7 +217,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       <kbd>↓ ↑</kbd><span>Олений рог <b>+150</b></span>
       <kbd>← → ← →</kbd><span>Северное сияние <b>+500</b></span>
     </div>
-    <p>Комбо набирай быстро: трюки стартуют, когда закончишь ввод. Каждый трюк в прыжке умножает очки: три трюка — ×3. Не докрутил флип до земли — падаешь. Упал сверху на камень — жми прыжок и отскочишь <b style="color:var(--berry)">+50</b>.</p>
+    <p>Трюк стартует сразу, а следующие стрелки в том же прыжке крутятся быстрее, так что комбо успевает. Каждый трюк в прыжке умножает очки: три трюка — ×3. Не докрутил флип до земли — падаешь. Упал сверху на камень — жми прыжок и отскочишь <b style="color:var(--berry)">+50</b>.</p>
     <button class="go" id="startBtn">Погнали</button>
   </div>
 
@@ -251,7 +252,8 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   $('best').textContent = best;
 
   // ---------- правила ----------
-  const G = 2200, SG = 1400, JUMP = 800, JUMP2 = 680, RJUMP = 800; // SG — гравитация серфера: меньше, чтобы дольше висеть в воздухе
+  // SG — гравитация сёрфера: обычный прыжок висит в воздухе ≈ 2,3 с и поднимается на ≈ 230 px
+  const G = 2200, SG = 350, JUMP = 400, JUMP2 = 290, RJUMP = 800;
   const MOVES = {
     U: { name: 'Бэкфлип', dur: 0.5, pts: 100, flip: -1 },
     D: { name: 'Фронтфлип', dur: 0.5, pts: 100, flip: 1 },
@@ -295,15 +297,22 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       ry: 0, rvy: 0, rAir: false, rPhase: 0,
       obs: [], berries: [], popups: [], banner: null,
       nextObs: sxScreen() + 1700, nextBerry: 600, obsCount: 0,
-      berryCount: 0, tricks: 0, bounces: 0,
+      berryCount: 0, tricks: 0, bounces: 0, combos: 0,
       pressT: -9, perch: null, autoDouble: 0, autoRelease: 0,
       feats: [], rampCount: 0, base: 0, names: [], grab: null, gvy: 0,
-      buf: '', bufT: 0, lHeld: false, lDownT: 0,
+      lHeld: 0, presses: 0,
       dead: false, deadT: 0, fall: null,
     };
   }
   reset();
   const score = () => Math.floor(state.dist) + state.pts;
+  // метрики: на fedrbodr.com страница задаёт window.tundraTrack (Метрика после согласия), в артефакте его нет
+  let runs = 0;
+  const band = (v, step) => { const lo = Math.floor(v / step) * step; return lo + '–' + (lo + step); };
+  function track(goal, params) {
+    if (mode !== 'play') return;
+    try { if (window.tundraTrack) window.tundraTrack(goal, params); } catch (e) {}
+  }
 
   function spawn() {
     const s = state;
@@ -354,43 +363,28 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
     s.pressT = s.t;
     if (s.perch) { bounce(); return; }
     if (!s.sAir) {
-      s.svy = -JUMP + Math.min(0, s.gvy) * 0.6; s.sAir = true; s.jumps = 1; s.jumpCount++; // в горку — выше
+      s.svy = -JUMP + Math.max(-120, Math.min(0, s.gvy) * 0.25); s.sAir = true; s.jumps = 1; s.jumpCount++; // в горку — выше
       if (mode === 'play' && s.jumpCount === 4) s.banner = { txt: 'Стрелки в воздухе — трюки', sub: '↑ бэкфлип · ↓ фронтфлип · → шуви · держи ← грабчик', t: 0 };
     } else if (s.jumps < 2) {
       s.svy = -JUMP2; s.jumps = 2;
     }
   }
-  // стрелки сначала копятся в буфер: трюки стартуют, когда ввод закончен,
-  // чтобы комбо успело считаться целиком
-  const COMBO_WINDOW = 0.12;
+  // стрелка сразу запускает трюк. Следующие стрелки в том же полёте встают в очередь
+  // и крутятся быстрее, чтобы комбо успело докрутиться до приземления
+  const CHAIN_RATE = 1.6;
   function trick(key) {
     const s = state;
-    if (s.dead || !s.sAir || s.perch || s.buf.length >= 4) return;
-    s.buf += key; s.bufT = s.t; s.inputs += key;
-    if (key === 'L') { s.lHeld = true; s.lDownT = s.t; }
+    if (s.dead || !s.sAir || s.perch || s.inputs.length >= 8) return;
+    s.inputs += key; s.presses++;
+    s.queue.push({ key, id: s.presses });
+    if (key === 'L') s.lHeld = s.presses; // какое именно нажатие ← сейчас зажато
+    const cb = COMBOS.find(c => s.inputs.endsWith(c.seq));
+    if (cb) popup(sxScreen(), s.sy - 175 * S(), cb.name + '!', 'комбо', '#ffd34d');
   }
-  function resolveBuf() {
-    const s = state, seq = s.buf;
-    s.buf = '';
-    const cb = COMBOS.find(c => c.seq === seq);
-    const keys = [...seq];
-    if (!cb && keys[keys.length - 1] === 'L' && s.lHeld) {
-      // последняя ← всё ещё зажата — это удержание грабчика
-      keys.pop(); s.queue.push(...keys); grabStart();
-      return;
-    }
-    if (cb) popup(sxScreen(), s.sy - 175 * S(), cb.name + '!', 'комбо считано', '#ffd34d');
-    s.queue.push(...keys);
-  }
-  function releaseL() { state.lHeld = false; grabEnd(); }
+  function releaseL() { state.lHeld = 0; grabEnd(); }
   // грабчик держится, пока зажата ←; очки за каждую секунду
   const GRAB_RATE = 120;
   const grabPts = t => Math.round(20 + t * GRAB_RATE);
-  function grabStart() {
-    const s = state;
-    if (s.dead || !s.sAir || s.perch || s.grab) return;
-    s.grab = { t: Math.max(0, s.t - s.lDownT) };
-  }
   function grabEnd() {
     const s = state;
     if (!s.grab) return;
@@ -410,7 +404,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
 
   function land() {
     const s = state;
-    grabEnd(); s.buf = '';
+    grabEnd();
     if (s.cur && curProgress() >= (MOVES[s.cur.key].flip ? 0.8 : 0.6)) { s.done += s.cur.key; s.base += MOVES[s.cur.key].pts; s.names.push(MOVES[s.cur.key].name); }
     const done = s.done;
     if (done.length) {
@@ -418,7 +412,8 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       let bonus = 0; const names = [];
       for (const cb of COMBOS) if (done.includes(cb.seq)) { bonus += cb.pts; names.push(cb.name); }
       const total = s.base * mult + bonus;
-      if (mode === 'play') { s.pts += total; s.tricks += done.length; }
+      if (mode === 'play') { s.pts += total; s.tricks += done.length; s.combos += names.length; }
+      for (const n of names) track('ws_combo', { ws_combo: n });
       const line = s.names.join(' + ') + (mult > 1 ? ' ×' + mult : '');
       popup(sxScreen() + 20, s.sy - 140 * S(), names.length ? names.join(', ') + '!' : line, (names.length ? line + ' · ' : '') + '+' + total, names.length ? '#ffd34d' : '#5cf2b0');
     }
@@ -428,12 +423,16 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   function die(reason) {
     const s = state, k = S();
     if (s.dead) return;
-    if (mode === 'attract') { s.cur = null; s.queue = []; s.done = ''; s.base = 0; s.names = []; s.inputs = ''; s.grab = null; s.buf = ''; return; }
+    if (mode === 'attract') { s.cur = null; s.queue = []; s.done = ''; s.base = 0; s.names = []; s.inputs = ''; s.grab = null; return; }
     s.dead = true; s.deadT = 0; s.perch = null; s.grab = null;
     s.fall = { x: sxScreen(), y: s.sy - 34 * k, vx: 240, vy: -460, r: 0, bx: sxScreen(), by: s.sy, bvx: 380, bvy: -300, br: 0 };
     const sc = score();
-    const isBest = sc > best;
+    const isBest = sc > best, beatOld = isBest && best > 0;
     if (isBest) { best = sc; try { localStorage.setItem('tundrosurf-best-score', String(best)); } catch (e) {} $('best').textContent = best; }
+    const m = Math.round(s.dist);
+    track('ws_over', { ws_over: { reason, level: 'уровень ' + s.level, score: band(sc, 1000) + ' очков', dist: band(m, 250) + ' м', run: runs > 5 ? '6+' : String(runs) },
+      ws_score: sc, ws_dist_m: m, ws_tricks: s.tricks, ws_combos: s.combos, ws_time_s: Math.round(s.t) });
+    if (beatOld) track('ws_record', { ws_record: sc });
     setTimeout(() => {
       $('overTitle').textContent = { trick: 'Не докрутил флип', perch: 'Застрял на камне', crash: 'Размотался о камень' }[reason];
       $('overScore').textContent = sc.toLocaleString('ru-RU') + ' очков';
@@ -446,7 +445,8 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   }
 
   function start() {
-    reset(); mode = 'play'; paused = false;
+    reset(); mode = 'play'; paused = false; runs++;
+    track('ws_start', { ws_start: { run: runs > 5 ? '6+' : String(runs), input: matchMedia('(pointer: coarse)').matches ? 'тач' : 'клавиатура' } });
     $('startPanel').hidden = true; $('overPanel').hidden = true; $('pausePanel').hidden = true;
     $('cheat').hidden = false; $('pauseBtn').hidden = false;
     document.activeElement && document.activeElement.blur();
@@ -470,8 +470,14 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   addEventListener('keydown', e => {
     if (e.code === 'KeyP' || e.code === 'Escape') {
       if (mode === 'play') { e.preventDefault(); setPause(!paused); }
-    } else if (e.code === 'Space') {
-      if (mode !== 'play') return; // пробел жмёт кнопку на панели
+    } else if (e.code === 'Space' || e.key === ' ') {
+      if (mode !== 'play') {
+        // кнопка в фокусе нажмётся сама; иначе пробел на заставке и после падения запускает забег
+        if (document.activeElement instanceof HTMLButtonElement) return;
+        e.preventDefault();
+        if (!e.repeat && (mode === 'attract' || !$('overPanel').hidden)) start();
+        return;
+      }
       e.preventDefault();
       if (e.repeat) return;
       if (paused) setPause(false); else jump();
@@ -499,7 +505,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       const lv = Math.min(6, 1 + Math.floor(s.dist / 300));
       if (lv > s.level) {
         s.level = lv;
-        if (mode === 'play') { s.banner = { txt: 'Уровень ' + lv, sub: LEVELS[lv - 1], t: 0 }; $('sub').textContent = `Тундра · −27 °C · уровень ${lv}`; }
+        if (mode === 'play') { s.banner = { txt: 'Уровень ' + lv, sub: LEVELS[lv - 1], t: 0 }; $('sub').textContent = `Тундра · −27 °C · уровень ${lv}`; track('ws_level', { ws_level: 'уровень ' + lv }); }
       }
     } else {
       s.deadT += dt;
@@ -545,11 +551,13 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       if (s.perch.t > 0.25) die('perch');
     } else if (s.sAir) {
       s.svy += SG * dt; s.sy += s.svy * dt;
-      if (s.buf && (s.t - s.bufT > COMBO_WINDOW || s.buf.length >= 4)) resolveBuf();
-      if (!s.cur && s.queue.length) s.cur = { key: s.queue.shift(), t: 0 };
+      if (s.sy < 95 * k) { s.sy = 95 * k; if (s.svy < 0) s.svy = 0; } // не улетаем за верх экрана
+      if (!s.cur && !s.grab && s.queue.length) s.cur = { ...s.queue.shift(), t: 0, rate: s.inputs.length > 1 ? CHAIN_RATE : 1 };
       if (s.cur) {
-        s.cur.t += dt;
-        if (s.cur.t >= MOVES[s.cur.key].dur) { const m = MOVES[s.cur.key]; s.done += s.cur.key; s.base += m.pts; s.names.push(m.name); s.cur = null; }
+        s.cur.t += dt * s.cur.rate;
+        // ← всё ещё зажата на середине грабчика — дальше это удержание, очки за время
+        if (s.cur.key === 'L' && s.lHeld === s.cur.id && s.cur.t >= MOVES.L.dur * 0.5) { s.grab = { t: s.cur.t / s.cur.rate }; s.cur = null; }
+        else if (s.cur.t >= MOVES[s.cur.key].dur) { const m = MOVES[s.cur.key]; s.done += s.cur.key; s.base += m.pts; s.names.push(m.name); s.cur = null; }
       }
       if (s.grab) s.grab.t += dt;
       if (s.sy >= gy) {
@@ -560,8 +568,8 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       const lip = s.feats.find(f => f.type === 'ramp' && sxW > f.x1 && sxW - s.speed * dt <= f.x1);
       if (lip && !s.dead) {
         // кромка трамплина: вылетаем; прыжок прямо на кромке — ещё выше
-        s.sAir = true; s.jumps = 1; s.sy = prevY; s.svy = -(JUMP * 0.8 + lip.h * 4);
-        if (s.t - s.pressT < 0.25) s.svy -= 260;
+        s.sAir = true; s.jumps = 1; s.sy = prevY; s.svy = -(JUMP * 0.8 + lip.h * 2);
+        if (s.t - s.pressT < 0.25) s.svy -= 100;
       } else {
         s.gvy = (gy - prevY) / dt; s.sy = gy;
       }

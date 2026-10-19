@@ -18,3 +18,20 @@ test('deploy uploads the wintersurf page', () => {
 test('sitemap lists the wintersurf page', () => {
   assert.match(read('sitemap.xml'), /https:\/\/fedrbodr\.com\/wintersurf\//);
 });
+
+test('wintersurf loads Metrika only through the consent script', () => {
+  const html = read('wintersurf/index.html');
+  const js = read('wintersurf/analytics.js');
+  assert.match(html, /<script src="\/wintersurf\/analytics\.js" defer><\/script>/);
+  assert.doesNotMatch(html, /mc\.yandex\.ru\/metrika\/tag\.js/);
+  assert.match(js, /fedrbodr\.cookies/);
+  assert.match(js, /saved\(\) === 'accepted'\) \{ startAnalytics\(\)/);
+  assert.match(js, /webvisor: false/);
+  assert.match(read('deploy.sh'), /"wintersurf\/analytics\.js"/);
+});
+
+test('privacy policy covers game events and the best score key', () => {
+  const privacy = read('privacy.html');
+  assert.match(privacy, /href="\/wintersurf\/"/);
+  assert.match(privacy, /tundrosurf-best-score/);
+});
