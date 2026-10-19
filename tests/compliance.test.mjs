@@ -19,7 +19,6 @@ test('footer links to the privacy policy and cookie settings', () => {
   assert.match(footer, /href="\/privacy\.html"/);
   assert.match(footer, /class="cookie-settings"/);
   assert.match(privacy, /152-ФЗ/);
-  assert.match(privacy, /studio\.fedrbodr\.com\/privacy/);
 });
 
 test('analytics loads only after cookie consent', () => {
@@ -37,9 +36,8 @@ test('Google Analytics is removed', () => {
   assert.match(privacy, /ИНН 772373964340/);
 });
 
-test('every data form asks for consent', () => {
-  assert.match(html, /id="assistant-consent"/);
-  assert.match(html, /assistant-lead-consent/);
+test('the home page collects no personal data through forms', () => {
+  assert.doesNotMatch(html, /<form|<textarea|<input/);
   assert.doesNotMatch(html, /you@mail\.com/);
 });
 

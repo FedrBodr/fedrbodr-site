@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const sectionOf = (id) => html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section>', html.indexOf(`<section id="${id}"`)));
+const hero = html.slice(html.indexOf('<div class="hero">'), html.indexOf('<section id="examples"'));
+const visibleText = html
+  .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
+  .replace(/data-en="[^"]*"|data-en='[^']*'/g, '')
+  .replace(/<[^>]+>/g, ' ');
+
+test('hero leads with the personal IT guy promise in both languages', () => {
+  assert.match(hero, /<h1[^>]*data-ru="Ваш личный айтишник"/);
+  assert.match(hero, /data-en="Your personal IT guy"/);
+  assert.match(html, /<title[^>]*>Дмитрий Федоренко — ваш личный айтишник<\/title>/);
+});
+
+test('web projects and professional jargon are gone from the page', () => {
+  for (const word of [/веб-проект/i, /backend/i, /\bMVP\b/, /SaaS/, /прод\b/, /fintech/i, /discovery/i, /контур/i, /AI-native/i]) {
+    assert.doesNotMatch(visibleText, word);
+  }
+});
+
+test('the page is short: hero, examples, about, contact', () => {
+  const sections = [...html.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(sections, ['examples', 'about', 'contact']);
+  assert.ok(html.indexOf('class="hero"') < html.indexOf('id="examples"'));
+});
+
+test('hero and contact offer Telegram, MAX, WhatsApp and email, and no phone call', () => {
+  for (const block of [hero, sectionOf('contact')]) {
+    assert.match(block, /href="https:\/\/t\.me\/FedrBodr"/);
+    assert.match(block, /href="https:\/\/max\.ru\/u\/[^"]+"/);
+    assert.match(block, /href="https:\/\/wa\.me\/79265803341"/);
+    assert.match(block, /href="mailto:fedrbodr@gmail\.com"/);
+  }
+  assert.doesNotMatch(html, /href="tel:/);
+});
+
+test('light page only: no theme switch and no dark theme', () => {
+  assert.doesNotMatch(html, /theme-toggle|data-theme|fedrbodr\.theme|theme-bootstrap/);
+  assert.match(html, /color-scheme:light/);
+  assert.match(html, /--bg:#ffffff/);
+});
+
+test('AI assistant form and floating card are removed', () => {
+  assert.doesNotMatch(html, /assistant|studio\.fedrbodr\.com|<form|<textarea/);
+});
+
+test('examples keep checkable links', () => {
+  const examples = sectionOf('examples');
+  for (const id of ['ksy', 'prostranstvo', 'vezdepost']) assert.match(examples, new RegExp(`data-case="${id}"`));
+  assert.match(examples, /href="https:\/\/ksy-store\.ru\/"/);
+  assert.match(examples, /href="\/chicano-day\/"/);
+  assert.match(examples, /href="\/prostranstvo\/"/);
+  assert.match(examples, /от 30 000 ₽/);
+  assert.match(examples, /href="https:\/\/vezdepost\.ru"/);
+});
+
+test('robots and sitemap exist with canonical URL', () => {
+  const robots = readFileSync(new URL('../robots.txt', import.meta.url), 'utf8');
+  assert.match(robots, /Sitemap: https:\/\/fedrbodr\.com\/sitemap\.xml/);
+  const sitemap = readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  assert.match(sitemap, /https:\/\/fedrbodr\.com\//);
+});
