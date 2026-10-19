@@ -137,8 +137,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
 @media (prefers-reduced-motion: reduce) { button.go { transition: none; } }
 </style>
 
-</head>
-<body>
+</head><body>
 <div id="stage">
   <canvas id="c" aria-label="Сёрфер в эскимосской одежде едет по снегу на верёвке за оленем"></canvas>
   <div class="hud">
@@ -252,7 +251,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   $('best').textContent = best;
 
   // ---------- правила ----------
-  const G = 2200, JUMP = 880, JUMP2 = 760, RJUMP = 800;
+  const G = 2200, SG = 1400, JUMP = 800, JUMP2 = 680, RJUMP = 800; // SG — гравитация серфера: меньше, чтобы дольше висеть в воздухе
   const MOVES = {
     U: { name: 'Бэкфлип', dur: 0.5, pts: 100, flip: -1 },
     D: { name: 'Фронтфлип', dur: 0.5, pts: 100, flip: 1 },
@@ -545,7 +544,7 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
       s.perch.t += dt; s.sy = s.perch.top;
       if (s.perch.t > 0.25) die('perch');
     } else if (s.sAir) {
-      s.svy += G * dt; s.sy += s.svy * dt;
+      s.svy += SG * dt; s.sy += s.svy * dt;
       if (s.buf && (s.t - s.bufT > COMBO_WINDOW || s.buf.length >= 4)) resolveBuf();
       if (!s.cur && s.queue.length) s.cur = { key: s.queue.shift(), t: 0 };
       if (s.cur) {
@@ -1148,5 +1147,4 @@ button.go:focus-visible, .pad button:focus-visible { outline: 3px solid var(--sn
   requestAnimationFrame(frame);
 })();
 </script>
-</body>
-</html>
+</body></html>
