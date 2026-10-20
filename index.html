@@ -113,9 +113,12 @@
   /* Hero */
   .hero{padding:56px 0 64px}
   .hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,5vw,56px);align-items:center}
-  .hero h1{font-size:clamp(34px,6vw,56px);line-height:1.1}
-  .hero .sub{margin-top:20px;font-size:clamp(19px,2.4vw,22px);max-width:34ch}
-  .hero .examples{margin-top:14px;color:var(--muted);max-width:44ch}
+  .hero .hi{font-size:clamp(20px,2.6vw,24px);font-weight:500;margin-bottom:6px}
+  .hero h1{font-size:clamp(30px,4.6vw,46px);font-weight:600;line-height:1.15}
+  .hero .sub{margin-top:18px;font-size:clamp(19px,2.4vw,22px);max-width:36ch}
+  .hero .examples{margin-top:16px;list-style:none;display:grid;gap:8px}
+  .hero .examples li{position:relative;padding-left:30px}
+  .hero .examples li::before{content:"✓";position:absolute;left:0;top:0;width:22px;height:22px;margin-top:3px;border-radius:50%;background:#e3f2ec;color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
   .portrait-wrap{justify-self:center;text-align:center}
   .portrait{display:block;width:min(280px,70vw);aspect-ratio:3/4.2;object-fit:cover;object-position:58% 22%;border-radius:999px}
   .portrait-tag{display:inline-block;margin-top:12px;font-size:15px;color:var(--muted)}
@@ -195,10 +198,14 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow" data-i18n data-ru="Привет, я Дмитрий" data-en="Hi, I'm Dmitry">Привет, я Дмитрий</p>
+      <p class="hi" data-i18n data-ru="Привет, я Дмитрий" data-en="Hi, I'm Dmitry">Привет, я Дмитрий</p>
       <h1 data-i18n data-ru="Ваш личный айтишник" data-en="Your personal IT guy">Ваш личный айтишник</h1>
-      <p class="sub" data-i18n data-ru="Расскажите своими словами, что нужно сделать. Отвечу сам и скажу, чем помогу." data-en="Tell me in your own words what you need. I'll reply myself and tell you how I can help.">Расскажите своими словами, что нужно сделать. Отвечу сам и скажу, чем помогу.</p>
-      <p class="examples" data-i18n data-ru="Например: сделать сайт или чат-бота, научить таблицу считать саму, избавить вас от скучной ручной работы." data-en="For example: build a website or a chatbot, make a spreadsheet do the math, take tedious manual work off your hands.">Например: сделать сайт или чат-бота, научить таблицу считать саму, избавить вас от скучной ручной работы.</p>
+      <p class="sub" data-i18n data-ru="Расскажите своими словами, что нужно. Я отвечу и подскажу, как это сделать." data-en="Tell me in your own words what you need. I'll reply and suggest how to do it.">Расскажите своими словами, что нужно. Я отвечу и подскажу, как это сделать.</p>
+      <ul class="examples">
+        <li data-i18n data-ru="сделать сайт или чат-бота" data-en="build a website or a chatbot">сделать сайт или чат-бота</li>
+        <li data-i18n data-ru="научить таблицу считать самой" data-en="make a spreadsheet do the math">научить таблицу считать самой</li>
+        <li data-i18n data-ru="избавить от скучной ручной работы" data-en="take tedious manual work off your hands">избавить от скучной ручной работы</li>
+      </ul>
       <p class="write-label" data-i18n data-ru="Напишите, где вам удобно:" data-en="Message me wherever suits you:">Напишите, где вам удобно:</p>
       <div class="write-btns">
         <a href="https://t.me/FedrBodr" target="_blank" rel="noopener" class="btn btn-tg">Telegram</a>
@@ -206,7 +213,7 @@
         <a href="https://wa.me/79265803341" target="_blank" rel="noopener" class="btn btn-wa">WhatsApp</a>
         <a href="mailto:fedrbodr@gmail.com" class="btn btn-mail" data-i18n data-ru="Почта" data-en="Email">Почта</a>
       </div>
-      <p class="write-note" data-i18n data-ru="Отвечаю лично, без менеджеров. Первая консультация бесплатно." data-en="I reply personally, no managers. The first consultation is free.">Отвечаю лично, без менеджеров. Первая консультация бесплатно.</p>
+      <p class="write-note" data-i18n data-ru="Первая консультация бесплатно." data-en="The first consultation is free.">Первая консультация бесплатно.</p>
     </div>
     <div class="portrait-wrap">
       <img class="portrait" src="img/portrait.jpg" data-i18n-attr="alt" data-ru="Дмитрий Федоренко с сёрфбордом на пляже" data-en="Dmitry Fedorenko with a surfboard on the beach" alt="Дмитрий Федоренко с сёрфбордом на пляже" width="280" height="392" fetchpriority="high" />
