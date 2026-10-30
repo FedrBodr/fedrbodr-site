@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Съест ли ИИ твою идею?</title>
+<meta name="description" content="Тест на 2 минуты: съест ли следующий релиз Claude или ChatGPT твою продуктовую идею и как от этого защититься.">
+<link rel="canonical" href="https://fedrbodr.com/ai-eat/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fedrbodr.com/ai-eat/">
+<meta property="og:title" content="Съест ли следующий Claude или ChatGPT твою идею?">
+<meta property="og:description" content="9 вопросов о продукте — шанс, что идею выпустят бесплатно в очередном релизе, и что с этим делать.">
+<meta property="og:image" content="https://fedrbodr.com/og-image.jpg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#121316;--card:#1b1d22;--line:#2b2e35;--text:#ececef;--muted:#9a9ca6;--acc:#9aa7ff;--red:#ff6b5a;--yel:#ffd25a;--grn:#5ee0a0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+  main{max-width:680px;margin:0 auto;padding:40px 20px 80px}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 14px}
+  h1 em{font-style:normal;color:var(--acc)}
+  .lead{color:#c9cad1;margin:0 0 28px}
+  .bar{height:4px;background:var(--line);border-radius:4px;margin:0 0 26px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .q h2{font-size:19px;margin:0 0 4px;font-weight:600}
+  .q p.hint{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .opt{display:block;width:100%;text-align:left;background:#22252b;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;margin:0 0 8px;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--acc)}
+  .opt.on{border-color:var(--acc);background:#2a2e45}
+  textarea{width:100%;min-height:110px;background:#22252b;border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:12px 14px;resize:vertical}
+  textarea:focus{outline:none;border-color:var(--acc)}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+  .btn{background:var(--acc);color:#111;border:0;border-radius:12px;padding:12px 18px;font:600 15px Inter,sans-serif;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .verdict{text-align:center;padding:28px 22px}
+  .meter{font-family:Unbounded,sans-serif;font-weight:800;font-size:72px;line-height:1}
+  .vtitle{font-family:Unbounded,sans-serif;font-weight:600;font-size:22px;margin:10px 0 6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-top:14px}
+  .card h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .card ul{margin:0;padding-left:20px}.card li{margin:0 0 6px}
+  .muted{color:var(--muted);font-size:14px}
+  .cta{display:block;text-align:center;margin-top:18px;background:var(--acc);color:#111;text-decoration:none;font-weight:600;border-radius:12px;padding:14px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Тест · 2 минуты · FedrBodr</div>
+  <h1>Съест ли <em>следующий Claude или ChatGPT</em> твою идею?</h1>
+  <p class="lead">Девять вопросов о продукте. В конце узнаешь, насколько велик шанс, что твою фичу выпустят бесплатно в очередном релизе, и что сделать, чтобы этого не случилось.</p>
+
+  <div class="bar"><i id="progress"></i></div>
+  <div id="quiz"></div>
+  <div id="result" class="hidden"></div>
+</main>
+
+<script>
+// Each option: risk points (higher = easier for a frontier model release to absorb) and a defence tip if the answer is weak
+const QUESTIONS = [
+  { id: "idea", type: "text", title: "Опиши идею в двух-трёх предложениях", hint: "Что делает продукт, для кого и за что платят." },
+  { id: "core", title: "Что ядро ценности продукта?", hint: "Выбери самое близкое.", options: [
+    { t: "Генерирует текст, код, картинки или ответы на вопросы", r: 22, tip: "Генерация — это базовая функция модели. Ценность должна быть вокруг неё: данные, процесс, ответственность за результат." },
+    { t: "Собирает и пересказывает информацию из открытых источников", r: 18, tip: "Поиск и пересказ ассистенты уже делают сами. Нужен доступ к тому, чего нет в открытом интернете." },
+    { t: "Автоматизирует конкретный процесс в конкретной нише", r: 8 },
+    { t: "Связывает людей: маркетплейс, сообщество, сеть", r: 2 },
+    { t: "Есть физическая или офлайн-часть: железо, логистика, люди на месте", r: 0 },
+  ]},
+  { id: "wrapper", title: "Если убрать интерфейс, что останется?", hint: "Честно.", options: [
+    { t: "Промпт к модели", r: 20, tip: "Промпт-обёртку повторяют за вечер, а следующий релиз делает её встроенной функцией. Нужен слой, которого у модели нет." },
+    { t: "Промпты плюс немного своей логики и интеграций", r: 11 },
+    { t: "Своя логика, данные и процессы, модель — одна из деталей", r: 3 },
+  ]},
+  { id: "data", title: "Какие данные у тебя есть?", options: [
+    { t: "Никаких своих, всё публичное", r: 14, tip: "Начни копить данные, которых нет у модели: история клиента, результаты, разметка, обратная связь." },
+    { t: "Накапливаются в процессе работы с клиентами", r: 6 },
+    { t: "Эксклюзивные: партнёрские, отраслевые, закрытые", r: 0 },
+  ]},
+  { id: "audience", title: "Кто пользователь?", options: [
+    { t: "Все подряд, массовый потребитель", r: 12, tip: "Массовый сценарий — первое, во что целятся большие модели. Сузь сегмент до ниши, где нужны контекст и экспертиза." },
+    { t: "Разработчики и продвинутые пользователи ИИ", r: 10, tip: "Эта аудитория первой переходит на встроенные функции Claude и ChatGPT. Ищи боль, которую они не решат сами." },
+    { t: "Конкретная отрасль или профессия", r: 3 },
+    { t: "Конкретные компании, с которыми я лично знаком", r: 1 },
+  ]},
+  { id: "integration", title: "Насколько глубоко продукт встраивается к клиенту?", options: [
+    { t: "Никак, отдельное окно или чат", r: 12, tip: "Встройся в то, где клиент уже работает: CRM, 1С, Telegram, почта, внутренние таблицы. Это ассистент общего назначения не повторит." },
+    { t: "Есть пара интеграций по API", r: 6 },
+    { t: "Живёт внутри процессов и систем клиента", r: 1 },
+  ]},
+  { id: "liability", title: "Кто отвечает за результат?", options: [
+    { t: "Никто, это подсказка, пользователь решает сам", r: 8, tip: "Возьми на себя часть ответственности: гарантия, проверка человеком, SLA. Модель такого не даёт." },
+    { t: "Ошибка стоит денег, клиент ждёт гарантий", r: 3 },
+    { t: "Регулируемая сфера: деньги, право, медицина, госы", r: 0 },
+  ]},
+  { id: "distribution", title: "Как продукт находит клиентов?", options: [
+    { t: "Пока никак, надеюсь на запуск", r: 8, tip: "Свой канал важнее фичи: аудитория, партнёры, личные продажи в нише. У Claude и ChatGPT миллионы пользователей, но нет твоих клиентов." },
+    { t: "Есть своя аудитория или сообщество", r: 3 },
+    { t: "Продажи по договорам и рекомендациям", r: 1 },
+  ]},
+  { id: "switch", title: "Если завтра выйдет такая же бесплатная функция, что потеряет клиент при уходе?", options: [
+    { t: "Ничего, просто перестанет платить", r: 10, tip: "Сделай уход дорогим: история, настройки под клиента, команда внутри продукта, результаты, которые копятся." },
+    { t: "Историю и настройки, но переживёт", r: 5 },
+    { t: "Процесс, к которому привыкла команда, и сам результат", r: 1 },
+  ]},
+];
+const MAX_RISK = QUESTIONS.reduce((s, q) => s + (q.options ? Math.max(...q.options.map(o => o.r)) : 0), 0);
+
+const answers = {};
+let step = 0;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render() {
+  const q = QUESTIONS[step];
+  $("#progress").style.width = (step / QUESTIONS.length * 100) + "%";
+  const body = q.type === "text"
+    ? `<textarea id="txt" placeholder="Например: бот, который отвечает клиентам стоматологии в Telegram и записывает на приём">${esc(answers[q.id] || "")}</textarea>`
+    : q.options.map((o, i) => `<button class="opt ${answers[q.id] === i ? "on" : ""}" data-i="${i}">${esc(o.t)}</button>`).join("");
+  $("#quiz").innerHTML = `<div class="q">
+    <div class="muted">Вопрос ${step + 1} из ${QUESTIONS.length}</div>
+    <h2>${esc(q.title)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : `<p class="hint"></p>`}
+    ${body}
+    <div class="nav">
+      <button class="btn ghost" id="back" ${step === 0 ? "disabled" : ""}>Назад</button>
+      ${q.type === "text" ? `<button class="btn" id="next">Дальше</button>` : ""}
+    </div></div>`;
+  $("#back").onclick = () => { step--; render(); };
+  if (q.type === "text") {
+    const t = $("#txt"); t.focus();
+    const go = () => { if (t.value.trim().length < 10) { t.style.borderColor = "var(--red)"; return; } answers[q.id] = t.value.trim(); step++; render(); };
+    $("#next").onclick = go;
+  } else {
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      answers[q.id] = +b.dataset.i;
+      if (step < QUESTIONS.length - 1) { step++; render(); } else finish();
+    });
+  }
+}
+
+function verdictFor(risk) {
+  if (risk >= 65) return { color: "var(--red)", title: "Съедят на завтрак", text: "Скорее всего, это станет кнопкой в одном из ближайших релизов. Не повод бросать, но ценность нужно срочно переносить туда, куда модель не дотянется." };
+  if (risk >= 35) return { color: "var(--yel)", title: "Откусят кусок", text: "Часть функций модели сделают сами, но у продукта есть за что держаться. Усиль то, что у тебя уже есть, и не продавай то, что скоро будет бесплатным." };
+  return { color: "var(--grn)", title: "Подавятся", text: "Ценность сидит в данных, процессах, людях или ответственности, а это релизом не выпустишь. Модели будут тебя только ускорять." };
+}
+
+function finish() {
+  $("#progress").style.width = "100%";
+  const scored = QUESTIONS.filter(q => q.options);
+  const risk = Math.round(scored.reduce((s, q) => s + q.options[answers[q.id]].r, 0) / MAX_RISK * 100);
+  const v = verdictFor(risk);
+  const tips = scored.map(q => q.options[answers[q.id]].tip).filter(Boolean);
+  $("#quiz").classList.add("hidden");
+  $("#result").classList.remove("hidden");
+  $("#result").innerHTML = `
+    <div class="q verdict">
+      <div class="muted">Шанс, что следующий релиз съест идею</div>
+      <div class="meter" style="color:${v.color}">${risk}%</div>
+      <div class="vtitle">${v.title}</div>
+      <p class="muted" style="margin:0">${v.text}</p>
+    </div>
+    ${tips.length ? `<div class="card"><h3>Как защититься</h3><ul>${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    <div class="card"><h3>Твои ответы</h3><p class="muted" style="margin:0 0 8px">«${esc(answers.idea)}»</p>
+      <ul class="muted">${scored.map(q => `<li>${esc(q.title)} — ${esc(q.options[answers[q.id]].t)}</li>`).join("")}</ul></div>
+    <a class="cta" href="https://fedrbodr.com/" target="_blank" rel="noopener">Разобрать идею вместе с FedrBodr →</a>
+    <div class="nav"><button class="btn ghost" id="again">Пройти заново</button></div>`;
+  $("#again").onclick = () => { for (const k in answers) delete answers[k]; step = 0; $("#result").classList.add("hidden"); $("#quiz").classList.remove("hidden"); render(); };
+}
+
+
+render();
+</script>
+</body>
+</html>
