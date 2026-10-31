@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Везде фэшн — что внутри баночки и кто за ней стоит</title>
+<meta name="description" content="Прототип рейтинга полезной и экологичной косметики: расшифровка состава простыми словами, проверка зелёных обещаний брендов, тестов на животных и того, кому принадлежит бренд.">
+<link rel="canonical" href="https://fedrbodr.com/vezde-fashion/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fedrbodr.com/vezde-fashion/">
+<meta property="og:title" content="Везде фэшн — что внутри баночки и кто за ней стоит">
+<meta property="og:description" content="Расшифровываем состав косметики и проверяем бренд целиком: производство, энергия, тесты на животных, владельцы и инвесторы.">
+<meta property="og:image" content="https://fedrbodr.com/og-image.jpg">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#check">Перейти к проверке состава</a>
+
+<header class="top">
+  <a class="wordmark" href="#">Везде фэшн</a>
+  <nav aria-label="Разделы">
+    <a href="#check">Проверить состав</a>
+    <a href="#rating">Рейтинг</a>
+    <a href="#changes">Что изменилось</a>
+    <a href="#method">Как считаем</a>
+  </nav>
+</header>
+
+<p class="proto">Это прототип. Бренды, владельцы, инвесторы и оценки на странице вымышлены: они показывают, как будет работать сервис. Справочник веществ основан на открытых данных ЕС.</p>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Что внутри баночки и&nbsp;кто за&nbsp;ней стоит</h1>
+      <p class="lead">Переводим состав косметики на понятный язык и проверяем бренд целиком: где его делают, на какой энергии, тестирует ли он на животных и чьи деньги за ним стоят.</p>
+      <p class="hero-actions">
+        <a class="btn" href="#check">Проверить свой состав</a>
+        <a class="btn ghost" href="#rating">Смотреть рейтинг</a>
+      </p>
+      <ul class="legend" aria-label="Что значит цвет вещества">
+        <li><i class="h-good"></i>полезно</li>
+        <li><i class="h-caution"></i>с оговорками</li>
+        <li><i class="h-avoid"></i>лучше избегать</li>
+        <li><i class="e-mark"></i>вопросы к экологии</li>
+      </ul>
+    </div>
+    <div class="hero-label">
+      <article class="specimen" id="specimen" aria-label="Пример разбора продукта"></article>
+      <button type="button" class="link" id="specimen-next">Показать другой продукт</button>
+    </div>
+  </section>
+
+  <section class="who" aria-labelledby="who-h">
+    <h2 id="who-h">Для тех, кто читает этикетки и&nbsp;не&nbsp;верит надписи «organic»</h2>
+    <div class="who-grid">
+      <div>
+        <h3>Ждёте ребёнка или выбираете детское</h3>
+        <p>Не нужно гуглить каждое слово с латиницы. Сразу видно, есть ли в составе ретинол, салициловая кислота и другие вещества, которые при беременности обсуждают с врачом.</p>
+      </div>
+      <div>
+        <h3>Кожа реагирует на всё подряд</h3>
+        <p>Отдушки, эфирные масла, сильные консерванты и агрессивные ПАВ подсвечены. Фильтр отсеет средства с аллергенами из списка ЕС.</p>
+      </div>
+      <div>
+        <h3>Не хотите платить за гринвошинг</h3>
+        <p>Сверяем зелёные обещания с отчётами и реестрами. Смотрим, кому принадлежит бренд, во что ещё вкладывается его владелец и тестируют ли продукцию на животных.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" id="check" aria-labelledby="check-h">
+    <div class="check-intro">
+      <h2 id="check-h">Вставьте состав с упаковки</h2>
+      <p>Скопируйте строку из карточки товара на маркетплейсе или перепишите с баночки. Разбор идёт прямо в браузере, текст никуда не отправляется.</p>
+    </div>
+    <label class="visually-hidden" for="inci-input">Состав продукта</label>
+    <textarea id="inci-input" rows="4" placeholder="Aqua, Glycerin, Cetearyl Alcohol, Parfum…"></textarea>
+    <div class="check-actions">
+      <button type="button" class="btn" id="check-btn">Расшифровать состав</button>
+      <span class="examples">Или возьмите пример:
+        <button type="button" class="link" data-example="cream">крем</button>,
+        <button type="button" class="link" data-example="shampoo">шампунь</button>,
+        <button type="button" class="link" data-example="serum">сыворотка</button>
+      </span>
+    </div>
+    <div class="check-out" id="check-out" hidden></div>
+    <p class="fine">Это не медицинская рекомендация. Реакция кожи индивидуальна, а при беременности и болезнях кожи решение принимает врач.</p>
+  </section>
+
+  <section class="rating" id="rating" aria-labelledby="rating-h">
+    <div class="rating-head">
+      <h2 id="rating-h">Рейтинг</h2>
+      <p>Оценка от 0 до 100. Нажмите на продукт, чтобы увидеть, из чего она сложилась.</p>
+    </div>
+    <div class="filters">
+      <div class="chips" id="cats" role="group" aria-label="Категория"></div>
+      <label class="toggle"><input type="checkbox" id="f-animal"> Без тестов на животных</label>
+      <label class="toggle"><input type="checkbox" id="f-preg"> Подходит при беременности</label>
+    </div>
+    <ol class="list" id="list"></ol>
+  </section>
+
+  <section class="changes" id="changes" aria-labelledby="changes-h">
+    <div class="changes-intro">
+      <h2 id="changes-h">Что изменилось</h2>
+      <p>Бренды меняют рецептуры, переносят производство и продаются фондам. Банка выглядит так же, а внутри уже другое. Мы следим за этим и пишем сюда.</p>
+    </div>
+    <ol class="feed" id="feed"></ol>
+  </section>
+
+  <section class="method" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">Как мы считаем</h2>
+    <div class="method-grid">
+      <div class="formula">
+        <p class="formula-line"><span>Состав</span><b>40%</b></p>
+        <p class="formula-desc">Каждое вещество оцениваем по данным регламента ЕС о косметике и научным обзорам. Чем выше вещество в списке, тем больше его вес.</p>
+        <p class="formula-line"><span>Производство и энергия</span><b>20%</b></p>
+        <p class="formula-desc">Где делают продукт, откуда энергия на заводе, из чего упаковка и перерабатывается ли она.</p>
+        <p class="formula-line"><span>Этика и животные</span><b>20%</b></p>
+        <p class="formula-desc">Тесты на животных у бренда, поставщиков и на рынках сбыта. Сертификаты cruelty-free и веганские.</p>
+        <p class="formula-line"><span>Деньги за брендом</span><b>20%</b></p>
+        <p class="formula-desc">Кто владеет брендом и кто в него инвестирует. Во что ещё вкладываются эти фонды и холдинги, раскрыта ли структура владения.</p>
+        <p class="formula-line pen"><span>Штрафы</span><b>от −5</b></p>
+        <p class="formula-desc">Минус 15 за тесты на животных. Минус 10 за каждое зелёное или этичное обещание, которое противоречит фактам. Минус 5, если бренд молчит о тестах. Минус 20, если продукт нарушает ограничения ЕС для своей категории, например парабены в детском креме под подгузник.</p>
+      </div>
+      <div class="principles">
+        <h3>Правила</h3>
+        <ul>
+          <li>У каждого факта есть источник и дата проверки.</li>
+          <li>Факты отделяем от оценок и пишем «по данным такого-то отчёта», а не «бренд врёт».</li>
+          <li>Бренд может оспорить оценку: присылает документы, мы перепроверяем и публикуем ответ.</li>
+          <li>Политические взгляды владельцев не учитываем. Только состав, производство, животные и деньги.</li>
+        </ul>
+        <h3>Откуда данные</h3>
+        <ul>
+          <li>CosIng и регламент ЕС 1223/2009 о косметике</li>
+          <li>Open Beauty Facts, открытая база составов</li>
+          <li>Leaping Bunny и другие реестры cruelty-free</li>
+          <li>COSMOS, Ecocert, Natrue и Vegan Society</li>
+          <li>ЕГРЮЛ и «Прозрачный бизнес» ФНС для российских брендов</li>
+          <li>Годовые отчёты компаний и SEC EDGAR</li>
+          <li>SBTi и CDP для климатических обещаний</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Везде фэшн, прототип. Сделал <a href="https://fedrbodr.com/">Дмитрий Федоренко</a>.</p>
+  <p><a href="/privacy.html">Политика конфиденциальности</a></p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
