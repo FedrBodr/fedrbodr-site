@@ -15,8 +15,8 @@ function loadData() {
 
 test('vezde-fashion page is a complete document that loads its scripts', () => {
   assert.match(html, /^<!doctype html>/);
-  assert.match(html, /<script src="data\.js"><\/script>/);
-  assert.match(html, /<script src="app\.js"><\/script>/);
+  assert.match(html, /<script src="data\.js\?v=\d+"><\/script>/);
+  assert.match(html, /<script src="app\.js\?v=\d+"><\/script>/);
 });
 
 test('vezde-fashion says it is a prototype with fictional brands and stays out of search', () => {
