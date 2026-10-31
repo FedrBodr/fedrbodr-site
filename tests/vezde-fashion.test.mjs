@@ -46,7 +46,7 @@ test('vezde-fashion data is consistent', () => {
 });
 
 test('deploy uploads the vezde-fashion files', () => {
-  for (const f of ['index.html', 'style.css', 'data.js', 'app.js']) {
+  for (const f of ['index.html', 'style.css', 'data.js', 'app.js', 'boot.js']) {
     assert.ok(read('deploy.sh').includes(`"vezde-fashion/${f}"`));
   }
 });

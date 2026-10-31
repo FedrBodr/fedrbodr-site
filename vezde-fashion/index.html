@@ -3,132 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Везде фэшн — что внутри баночки и кто за ней стоит</title>
-<meta name="description" content="Прототип рейтинга полезной и экологичной косметики: расшифровка состава простыми словами, проверка зелёных обещаний брендов, тестов на животных и того, кому принадлежит бренд.">
+<title>Везде фэшн — читаем мелкий шрифт на косметике за вас</title>
+<meta name="description" content="Прототип независимого рейтинга косметики: состав простыми словами, откуда берутся ингредиенты, тесты на животных, зелёные обещания и деньги за брендом.">
 <link rel="canonical" href="https://fedrbodr.com/vezde-fashion/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fedrbodr.com/vezde-fashion/">
-<meta property="og:title" content="Везде фэшн — что внутри баночки и кто за ней стоит">
-<meta property="og:description" content="Расшифровываем состав косметики и проверяем бренд целиком: производство, энергия, тесты на животных, владельцы и инвесторы.">
+<meta property="og:title" content="Везде фэшн — читаем мелкий шрифт за вас">
+<meta property="og:description" content="Состав косметики простыми словами, проверка зелёных обещаний, тесты на животных и деньги за брендом.">
 <meta property="og:image" content="https://fedrbodr.com/og-image.jpg">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..1000&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="boot.js"></script>
 </head>
 <body>
 <a class="skip" href="#check">Перейти к проверке состава</a>
 
-<header class="top">
-  <a class="wordmark" href="#">Везде фэшн</a>
+<header class="bar">
+  <a class="wordmark" href="#top">Везде фэшн</a>
   <nav aria-label="Разделы">
-    <a href="#check">Проверить состав</a>
+    <a href="#origins">Откуда берётся</a>
+    <a href="#money">Деньги</a>
     <a href="#rating">Рейтинг</a>
-    <a href="#changes">Что изменилось</a>
     <a href="#method">Как считаем</a>
   </nav>
+  <a class="btn" href="#check">Проверить состав</a>
 </header>
 
-<p class="proto">Это прототип. Бренды, владельцы, инвесторы и оценки на странице вымышлены: они показывают, как будет работать сервис. Справочник веществ основан на открытых данных ЕС.</p>
-
-<main>
-  <section class="hero">
-    <div class="hero-text">
-      <h1>Что внутри баночки и&nbsp;кто за&nbsp;ней стоит</h1>
-      <p class="lead">Переводим состав косметики на понятный язык и проверяем бренд целиком: где его делают, на какой энергии, тестирует ли он на животных и чьи деньги за ним стоят.</p>
-      <p class="hero-actions">
-        <a class="btn" href="#check">Проверить свой состав</a>
-        <a class="btn ghost" href="#rating">Смотреть рейтинг</a>
-      </p>
-      <ul class="legend" aria-label="Что значит цвет вещества">
-        <li><i class="h-good"></i>полезно</li>
-        <li><i class="h-caution"></i>с оговорками</li>
-        <li><i class="h-avoid"></i>лучше избегать</li>
-        <li><i class="e-mark"></i>вопросы к экологии</li>
-      </ul>
-    </div>
-    <div class="hero-label">
-      <article class="specimen" id="specimen" aria-label="Пример разбора продукта"></article>
-      <button type="button" class="link" id="specimen-next">Показать другой продукт</button>
-    </div>
-  </section>
-
-  <section class="who" aria-labelledby="who-h">
-    <h2 id="who-h">Для тех, кто читает этикетки и&nbsp;не&nbsp;верит надписи «organic»</h2>
-    <div class="who-grid">
-      <div>
-        <h3>Ждёте ребёнка или выбираете детское</h3>
-        <p>Не нужно гуглить каждое слово с латиницы. Сразу видно, есть ли в составе ретинол, салициловая кислота и другие вещества, которые при беременности обсуждают с врачом.</p>
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-head">
+      <h1 id="hero-h" data-rise>Читаем мелкий шрифт за&nbsp;вас</h1>
+      <div class="hero-side" data-rise>
+        <p>Независимый рейтинг косметики. Переводим состав на понятный язык и проверяем бренд целиком: где делают, на какой энергии, тестируют ли на животных и чьи деньги за ним стоят.</p>
+        <p class="proto">Это прототип. Бренды, владельцы, инвесторы и оценки на странице вымышлены, справочник веществ собран по открытым данным ЕС.</p>
       </div>
-      <div>
-        <h3>Кожа реагирует на всё подряд</h3>
-        <p>Отдушки, эфирные масла, сильные консерванты и агрессивные ПАВ подсвечены. Фильтр отсеет средства с аллергенами из списка ЕС.</p>
+    </div>
+
+    <div class="wall-wrap">
+      <p class="wall" id="wall" aria-label="Состав продукта, нажмите на вещество"></p>
+      <div class="wall-foot">
+        <p class="wall-note" id="wall-note" aria-live="polite">Красным зачёркнуто то, что лучше не мазать на кожу. Нажмите на любое слово.</p>
+        <div class="wall-product" id="wall-product"></div>
       </div>
-      <div>
-        <h3>Не хотите платить за гринвошинг</h3>
-        <p>Сверяем зелёные обещания с отчётами и реестрами. Смотрим, кому принадлежит бренд, во что ещё вкладывается его владелец и тестируют ли продукцию на животных.</p>
+      <div class="wall-switch" role="group" aria-label="Другой продукт">
+        <button type="button" data-hero="soyka-shampoo" aria-pressed="true">Шампунь</button>
+        <button type="button" data-hero="luna-tonal" aria-pressed="false">Тональный крем</button>
+        <button type="button" data-hero="roshcha-krem" aria-pressed="false">Крем для лица</button>
       </div>
     </div>
   </section>
 
   <section class="check" id="check" aria-labelledby="check-h">
-    <div class="check-intro">
-      <h2 id="check-h">Вставьте состав с упаковки</h2>
-      <p>Скопируйте строку из карточки товара на маркетплейсе или перепишите с баночки. Разбор идёт прямо в браузере, текст никуда не отправляется.</p>
+    <div class="check-grid">
+      <div class="check-in">
+        <h2 id="check-h" data-rise>Вставьте свой состав</h2>
+        <p data-rise>Строка после слова «Ingredients» или «Состав» на упаковке или в карточке товара. Разбор идёт прямо в браузере, текст никуда не отправляется.</p>
+        <label class="visually-hidden" for="inci-input">Состав продукта</label>
+        <textarea id="inci-input" rows="6" placeholder="Aqua, Glycerin, Cetearyl Alcohol, Parfum…" data-rise></textarea>
+        <div class="check-actions" data-rise>
+          <button type="button" class="btn light" id="check-btn">Расшифровать состав</button>
+          <span>Нет баночки под рукой? Возьмите
+            <button type="button" class="link" data-example="cream">крем</button>,
+            <button type="button" class="link" data-example="shampoo">шампунь</button> или
+            <button type="button" class="link" data-example="serum">сыворотку</button>.</span>
+        </div>
+      </div>
+      <div class="check-out" id="check-out" aria-live="polite">
+        <p class="check-score"><span id="check-n">?</span></p>
+        <p class="check-verdict" id="check-verdict">Здесь появится оценка от 0 до 100 и три ответа: можно ли при беременности, подойдёт ли чувствительной коже и что будет с природой.</p>
+        <ul class="verdicts" id="check-list"></ul>
+        <p class="mini-wall" id="check-wall"></p>
+        <p class="fine">Это не медицинская рекомендация. При беременности и болезнях кожи решение принимает врач.</p>
+      </div>
     </div>
-    <label class="visually-hidden" for="inci-input">Состав продукта</label>
-    <textarea id="inci-input" rows="4" placeholder="Aqua, Glycerin, Cetearyl Alcohol, Parfum…"></textarea>
-    <div class="check-actions">
-      <button type="button" class="btn" id="check-btn">Расшифровать состав</button>
-      <span class="examples">Или возьмите пример:
-        <button type="button" class="link" data-example="cream">крем</button>,
-        <button type="button" class="link" data-example="shampoo">шампунь</button>,
-        <button type="button" class="link" data-example="serum">сыворотка</button>
-      </span>
+  </section>
+
+  <section class="origins" id="origins" aria-labelledby="origins-h">
+    <div class="origins-head">
+      <h2 id="origins-h" data-rise>У каждого слова есть место на&nbsp;карте</h2>
+      <p data-rise>Латынь на этикетке — это растения, заводы и вырубки. Показываем, откуда берётся то, что вы наносите на кожу.</p>
     </div>
-    <div class="check-out" id="check-out" hidden></div>
-    <p class="fine">Это не медицинская рекомендация. Реакция кожи индивидуальна, а при беременности и болезнях кожи решение принимает врач.</p>
+    <div class="mosaic">
+      <figure class="m-a" data-rise>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/3/35/Aloe_succotrina_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-007.jpg" alt="Ботаническая гравюра: алоэ с цветоносом и разрезом листа" loading="lazy" width="446" height="594">
+        <figcaption><b>Aloe Barbadensis Leaf Juice</b>Сок листьев алоэ. Успокаивает раздражённую кожу.</figcaption>
+      </figure>
+      <figure class="m-b" data-rise>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/%22_13_-_ITALY_-_Vitellaria_paradoxa_-_ABDI_Flowertales.it_-_Butyrospermum_parkii_-_Botanical_illustrations.jpg/960px-%22_13_-_ITALY_-_Vitellaria_paradoxa_-_ABDI_Flowertales.it_-_Butyrospermum_parkii_-_Botanical_illustrations.jpg" alt="Ботаническая иллюстрация: ветка дерева ши с плодами и орехами" loading="lazy" width="960" height="1402">
+        <figcaption><b>Butyrospermum Parkii Butter</b>Масло ши из орехов дерева, которое растёт в саванне Сахеля. Его собирают вручную.</figcaption>
+      </figure>
+      <figure class="m-c wide" data-rise>
+        <div class="crop"><img class="drift" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Snowfall_at_night_over_Brofjorden_and_Preemraff_oil_refinery.jpg/1280px-Snowfall_at_night_over_Brofjorden_and_Preemraff_oil_refinery.jpg" alt="Нефтеперерабатывающий завод ночью под снегом" loading="lazy" width="1280" height="720"></div>
+        <figcaption><b>Paraffinum Liquidum, Petrolatum</b>Минеральное масло и вазелин делают из нефти. Коже не вредят, но природе обходятся дорого.</figcaption>
+      </figure>
+      <figure class="m-d" data-rise>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Cocos_nucifera_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-187.jpg/960px-Cocos_nucifera_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-187.jpg" alt="Ботаническая гравюра: кокосовая пальма и орех в разрезе" loading="lazy" width="960" height="1437">
+        <figcaption><b>Cocos Nucifera Oil</b>Кокосовое масло. Из него же делают мягкие моющие вещества вроде Coco-Glucoside.</figcaption>
+      </figure>
+      <figure class="m-e" data-rise>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Elaeis_guineensis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-056.jpg/960px-Elaeis_guineensis_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-056.jpg" alt="Ботаническая гравюра: масличная пальма с гроздью плодов" loading="lazy" width="960" height="1369">
+        <figcaption><b>Elaeis Guineensis Oil</b>Пальмовое масло. На гравюре всё красиво. Справа — как оно выглядит без сертификата RSPO.</figcaption>
+      </figure>
+      <figure class="m-f wide" data-rise>
+        <div class="crop"><img class="drift" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Oil_Palm_clearing_aerial_Borneo.JPG/1280px-Oil_Palm_clearing_aerial_Borneo.JPG" alt="Вид сверху: вырубленный тропический лес на Борнео под плантацию масличной пальмы" loading="lazy" width="1280" height="960"></div>
+        <figcaption><b>Sodium Palmate, Palm Kernel Oil</b>Вырубка леса под плантацию масличной пальмы на Борнео. Мы отмечаем продукты, где пальма без сертификата.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="money" id="money" aria-labelledby="money-h">
+    <div class="money-grid">
+      <div class="money-text">
+        <h2 id="money-h" data-rise>Кто стоит за&nbsp;баночкой</h2>
+        <p data-rise>Шампунь «Сойка» пишет на упаковке «зелёная энергия» и «сделано в Подмосковье». Мы прошли по цепочке владельцев до самого конца.</p>
+        <ol class="chain" id="chain"></ol>
+      </div>
+      <figure class="money-pic" data-rise>
+        <div class="crop"><img class="drift" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Chimney_included_in_cooling_tower.jpg/960px-Chimney_included_in_cooling_tower.jpg" alt="Труба тепловой электростанции внутри градирни" loading="lazy" width="960" height="1480"></div>
+        <figcaption>Так выглядит «зелёная энергия», если дойти до последнего звена цепочки.</figcaption>
+      </figure>
+    </div>
+    <div class="stamps" id="stamps"></div>
   </section>
 
   <section class="rating" id="rating" aria-labelledby="rating-h">
     <div class="rating-head">
-      <h2 id="rating-h">Рейтинг</h2>
-      <p>Оценка от 0 до 100. Нажмите на продукт, чтобы увидеть, из чего она сложилась.</p>
-    </div>
-    <div class="filters">
-      <div class="chips" id="cats" role="group" aria-label="Категория"></div>
-      <label class="toggle"><input type="checkbox" id="f-animal"> Без тестов на животных</label>
-      <label class="toggle"><input type="checkbox" id="f-preg"> Подходит при беременности</label>
+      <h2 id="rating-h" data-rise>Рейтинг</h2>
+      <div class="filters" data-rise>
+        <div class="cats" id="cats" role="group" aria-label="Категория"></div>
+        <label class="toggle"><input type="checkbox" id="f-animal"> Без тестов на животных</label>
+        <label class="toggle"><input type="checkbox" id="f-preg"> Можно при беременности</label>
+      </div>
     </div>
     <ol class="list" id="list"></ol>
   </section>
 
   <section class="changes" id="changes" aria-labelledby="changes-h">
-    <div class="changes-intro">
-      <h2 id="changes-h">Что изменилось</h2>
-      <p>Бренды меняют рецептуры, переносят производство и продаются фондам. Банка выглядит так же, а внутри уже другое. Мы следим за этим и пишем сюда.</p>
+    <div class="changes-head">
+      <h2 id="changes-h" data-rise>Что изменилось</h2>
+      <p data-rise>Банка та же, а внутри уже другое. Бренды меняют рецептуры, переносят заводы и продаются фондам. Мы замечаем и пишем сюда.</p>
     </div>
     <ol class="feed" id="feed"></ol>
   </section>
 
   <section class="method" id="method" aria-labelledby="method-h">
-    <h2 id="method-h">Как мы считаем</h2>
+    <h2 id="method-h" data-rise>Как мы считаем</h2>
+    <div class="formula" data-rise>
+      <div class="f-part f-comp"><b>40</b><span>Состав</span></div>
+      <div class="f-part f-prod"><b>20</b><span>Производство и энергия</span></div>
+      <div class="f-part f-eth"><b>20</b><span>Этика и животные</span></div>
+      <div class="f-part f-money"><b>20</b><span>Деньги за брендом</span></div>
+    </div>
     <div class="method-grid">
-      <div class="formula">
-        <p class="formula-line"><span>Состав</span><b>40%</b></p>
-        <p class="formula-desc">Каждое вещество оцениваем по данным регламента ЕС о косметике и научным обзорам. Чем выше вещество в списке, тем больше его вес.</p>
-        <p class="formula-line"><span>Производство и энергия</span><b>20%</b></p>
-        <p class="formula-desc">Где делают продукт, откуда энергия на заводе, из чего упаковка и перерабатывается ли она.</p>
-        <p class="formula-line"><span>Этика и животные</span><b>20%</b></p>
-        <p class="formula-desc">Тесты на животных у бренда, поставщиков и на рынках сбыта. Сертификаты cruelty-free и веганские.</p>
-        <p class="formula-line"><span>Деньги за брендом</span><b>20%</b></p>
-        <p class="formula-desc">Кто владеет брендом и кто в него инвестирует. Во что ещё вкладываются эти фонды и холдинги, раскрыта ли структура владения.</p>
-        <p class="formula-line pen"><span>Штрафы</span><b>от −5</b></p>
-        <p class="formula-desc">Минус 15 за тесты на животных. Минус 10 за каждое зелёное или этичное обещание, которое противоречит фактам. Минус 5, если бренд молчит о тестах. Минус 20, если продукт нарушает ограничения ЕС для своей категории, например парабены в детском креме под подгузник.</p>
-      </div>
-      <div class="principles">
+      <dl class="penalties" data-rise>
+        <div><dt>−20</dt><dd>Продукт нарушает ограничения ЕС для своей категории, например парабены в детском креме под подгузник.</dd></div>
+        <div><dt>−15</dt><dd>Бренд тестирует на животных или продаёт там, где тесты обязательны.</dd></div>
+        <div><dt>−10</dt><dd>За каждое зелёное или этичное обещание, которое противоречит фактам.</dd></div>
+        <div><dt>−5</dt><dd>Бренд молчит о тестах на животных.</dd></div>
+      </dl>
+      <div class="rules" data-rise>
         <h3>Правила</h3>
         <ul>
           <li>У каждого факта есть источник и дата проверки.</li>
@@ -137,23 +174,22 @@
           <li>Политические взгляды владельцев не учитываем. Только состав, производство, животные и деньги.</li>
         </ul>
         <h3>Откуда данные</h3>
-        <ul>
-          <li>CosIng и регламент ЕС 1223/2009 о косметике</li>
-          <li>Open Beauty Facts, открытая база составов</li>
-          <li>Leaping Bunny и другие реестры cruelty-free</li>
-          <li>COSMOS, Ecocert, Natrue и Vegan Society</li>
-          <li>ЕГРЮЛ и «Прозрачный бизнес» ФНС для российских брендов</li>
-          <li>Годовые отчёты компаний и SEC EDGAR</li>
-          <li>SBTi и CDP для климатических обещаний</li>
-        </ul>
+        <p>CosIng и регламент ЕС 1223/2009, Open Beauty Facts, Leaping Bunny, COSMOS, Ecocert, Natrue и Vegan Society, ЕГРЮЛ и «Прозрачный бизнес» ФНС, годовые отчёты компаний и SEC EDGAR, SBTi и CDP.</p>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <p>Везде фэшн, прототип. Сделал <a href="https://fedrbodr.com/">Дмитрий Федоренко</a>.</p>
-  <p><a href="/privacy.html">Политика конфиденциальности</a></p>
+  <p class="foot-name">Везде фэшн</p>
+  <div class="foot-grid">
+    <p>Прототип. Сделал <a href="https://fedrbodr.com/">Дмитрий Федоренко</a>. <a href="/privacy.html">Политика конфиденциальности</a></p>
+    <p class="credits">Иллюстрации: Ф. Э. Кёлер, «Köhler's Medizinal-Pflanzen» (алоэ, кокос, масличная пальма), общественное достояние;
+      <a href="https://commons.wikimedia.org/wiki/File:%22_13_-_ITALY_-_Vitellaria_paradoxa_-_ABDI_Flowertales.it_-_Butyrospermum_parkii_-_Botanical_illustrations.jpg">дерево ши</a>, Flowertales.it, CC BY-SA 3.0 IT;
+      <a href="https://commons.wikimedia.org/wiki/File:Snowfall_at_night_over_Brofjorden_and_Preemraff_oil_refinery.jpg">НПЗ Preemraff</a>, W.carter, CC0;
+      <a href="https://commons.wikimedia.org/wiki/File:Oil_Palm_clearing_aerial_Borneo.JPG">вырубка на Борнео</a>, T. R. Shankar Raman, CC BY-SA 4.0;
+      <a href="https://commons.wikimedia.org/wiki/File:Chimney_included_in_cooling_tower.jpg">труба в градирне</a>, Regionalplaner, CC BY-SA 3.0. Все через Wikimedia Commons.</p>
+  </div>
 </footer>
 
 <script src="data.js"></script>

@@ -73,53 +73,61 @@
   var ELABEL = { ok: '', caution: 'вопросы к экологии', avoid: 'вредит природе' };
   var CLAIM = { confirmed: 'Подтверждено', unconfirmed: 'Не подтверждено', contradicts: 'Противоречит фактам' };
   var ANIMAL = { no: 'Не тестирует', yes: 'Тестирует', unknown: 'Не раскрывает' };
+  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function inciHTML(items) {
     return items.map(function (it, i) {
-      var cls = it.ing ? 'h-' + it.ing.h + (it.ing.e !== 'ok' ? ' e-' + it.ing.e : '') : 'h-unknown';
-      return '<button type="button" class="ing ' + cls + '" data-i="' + i + '">' + esc(it.raw) + '</button>';
+      var cls = it.ing ? 'h-' + it.ing.h : 'h-unknown';
+      var strike = it.ing && it.ing.h === 'avoid' ? '<span class="strike" aria-hidden="true"></span>' : '';
+      return '<button type="button" class="ing ' + cls + '" data-i="' + i + '">' + esc(it.raw) + strike + '</button>';
     }).join('<span class="comma">, </span>');
   }
 
   function ingNote(it) {
     if (!it.ing) return '<b>' + esc(it.raw) + '</b>. Этого вещества пока нет в базе прототипа.';
     var e = ELABEL[it.ing.e] ? ', ' + ELABEL[it.ing.e] : '';
-    return '<b>' + esc(it.raw) + '</b> <span class="tag h-' + it.ing.h + '">' + HLABEL[it.ing.h] + e + '</span><br>' + esc(it.ing.t);
+    return '<b>' + esc(it.raw) + ': ' + HLABEL[it.ing.h] + e + '.</b> ' + esc(it.ing.t);
   }
 
   function bindIngredients(root, items, noteEl) {
-    root.addEventListener('click', function (ev) {
+    root.onclick = function (ev) {
       var b = ev.target.closest('.ing');
       if (!b) return;
       root.querySelectorAll('.ing.on').forEach(function (x) { x.classList.remove('on'); });
       b.classList.add('on');
       noteEl.innerHTML = ingNote(items[+b.dataset.i]);
-    });
+    };
   }
 
-  /* ---------- Hero: этикетка-образец ---------- */
-  var heroIds = ['soyka-shampoo', 'roshcha-krem', 'luna-tonal'];
-  var heroPos = 0;
-  function renderHero() {
-    var p = VF.PRODUCTS.filter(function (x) { return x.id === heroIds[heroPos]; })[0];
-    var a = analyze(p.inci), s = productScore(p), g = grade(s.total);
-    var el = $('#specimen');
-    el.innerHTML =
-      '<div class="spec-head"><div><p class="spec-brand">' + esc(p.brand) + '</p><h2 class="spec-name">' + esc(p.name) + '</h2></div>' +
-      '<div class="score g-' + g.k + '"><span class="score-n">' + s.total + '</span><span class="score-t">' + g.t + '</span></div></div>' +
-      '<p class="spec-inci-label">Состав с упаковки. Нажмите на любое вещество:</p>' +
-      '<p class="inci">' + inciHTML(a.items) + '</p>' +
-      '<p class="ing-note" aria-live="polite">Цвет показывает, как вещество влияет на кожу. Пунктир значит, что к нему есть вопросы с точки зрения экологии.</p>' +
-      '<dl class="receipt">' +
-      row('Состав', s.comp, '40%') + row('Производство и энергия', p.prod, '20%') + row('Этика и животные', p.ethics, '20%') + row('Деньги за брендом', p.money, '20%') +
-      s.pen.map(function (x) { return '<div class="r pen"><dt>' + esc(x.t) + '</dt><dd>−' + x.v + '</dd></div>'; }).join('') +
-      '</dl>';
-    bindIngredients($('.inci', el), a.items, $('.ing-note', el));
+  function byId(id) { return VF.PRODUCTS.filter(function (x) { return x.id === id; })[0]; }
+
+  /* ---------- Стена состава: главный объект страницы ---------- */
+  var wallTimers = [];
+  function renderWall(id) {
+    var p = byId(id), a = analyze(p.inci), s = productScore(p), g = grade(s.total);
+    var wall = $('#wall');
+    wallTimers.forEach(clearTimeout); wallTimers = [];
+    wall.classList.remove('ready', 'struck');
+    wall.innerHTML = inciHTML(a.items);
+    $('#wall-note').innerHTML = 'Красным зачёркнуто то, что лучше не наносить на кожу. Нажмите на любое слово.';
+    $('#wall-product').innerHTML = '<p>' + esc(p.name) + '<br>бренд «' + esc(p.brand) + '»<br><b class="g-' + g.k + '">' + g.t + '</b></p><span class="n g-' + g.k + '">' + s.total + '</span>';
+    bindIngredients(wall, a.items, $('#wall-note'));
+    var ings = wall.querySelectorAll('.ing');
+    if (REDUCED) { wall.classList.add('ready', 'struck'); return; }
+    ings.forEach(function (el, i) { el.style.transitionDelay = (i * 55) + 'ms'; });
+    wall.querySelectorAll('.strike').forEach(function (el, i) { el.style.transitionDelay = (i * 260) + 'ms'; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { wall.classList.add('ready'); }); });
+    wallTimers.push(setTimeout(function () {
+      ings.forEach(function (el) { el.style.transitionDelay = '0ms'; });
+      wall.classList.add('struck');
+    }, ings.length * 55 + 450));
   }
-  function row(name, v, w) {
-    return '<div class="r"><dt>' + name + ' <small>' + w + '</small></dt><dd><span class="bar"><i style="width:' + v + '%"></i></span>' + v + '</dd></div>';
-  }
-  $('#specimen-next').addEventListener('click', function () { heroPos = (heroPos + 1) % heroIds.length; renderHero(); });
+  document.querySelectorAll('[data-hero]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-hero]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      renderWall(b.dataset.hero);
+    });
+  });
 
   /* ---------- Проверка состава ---------- */
   var EXAMPLES = {
@@ -134,35 +142,68 @@
 
   function runCheck() {
     var text = $('#inci-input').value.trim();
-    var out = $('#check-out');
-    if (!text) { out.hidden = false; out.innerHTML = '<p class="empty">Вставьте состав: строку после слова «Ingredients» или «Состав» на упаковке.</p>'; return; }
+    if (!text) { $('#check-verdict').textContent = 'Поле пустое. Вставьте состав с упаковки или возьмите пример.'; $('#inci-input').focus(); return; }
     var a = analyze(text), g = grade(a.score);
-    var verdicts = [
-      a.preg.length ? ['caution', 'При беременности: обсудите с врачом. Есть ' + a.preg.join(', ') + '.'] : ['good', 'При беременности: веществ из нашего стоп-листа нет.'],
-      a.sens.length ? ['caution', 'Чувствительная кожа: возможна реакция на ' + a.sens.join(', ') + '.'] : ['good', 'Чувствительная кожа: известных аллергенов из списка ЕС нет.'],
-      a.eco.length ? ['caution', 'Природа: ' + a.eco.join(', ') + '.'] : ['good', 'Природа: микропластика, силиконов D4/D5 и нефтепродуктов не нашли.'],
+    $('#check-n').className = 'g-' + g.k;
+    $('#check-n').textContent = a.score === null ? '?' : a.score;
+    $('#check-verdict').textContent = g.t + '. Узнали ' + a.known + ' из ' + a.total + ' веществ.';
+    var v = [
+      a.preg.length ? ['caution', 'При беременности обсудите с врачом: ' + a.preg.join(', ') + '.'] : ['good', 'При беременности: веществ из нашего стоп-листа нет.'],
+      a.sens.length ? ['caution', 'Чувствительная кожа может отреагировать на ' + a.sens.join(', ') + '.'] : ['good', 'Чувствительная кожа: аллергенов из списка ЕС нет.'],
+      a.eco.length ? ['caution', 'Природе вредят: ' + a.eco.join(', ') + '.'] : ['good', 'Природа: микропластика, силиконов D4/D5 и нефтепродуктов нет.'],
     ];
-    out.hidden = false;
-    out.innerHTML =
-      '<div class="check-top"><div class="score g-' + g.k + '"><span class="score-n">' + (a.score === null ? '—' : a.score) + '</span><span class="score-t">' + g.t + '</span></div>' +
-      '<p class="coverage">Узнали ' + a.known + ' из ' + a.total + ' веществ. Остальные пока не в базе прототипа.</p></div>' +
-      '<ul class="verdicts">' + verdicts.map(function (v) { return '<li class="v-' + v[0] + '">' + esc(v[1]) + '</li>'; }).join('') + '</ul>' +
-      '<p class="inci">' + inciHTML(a.items) + '</p><p class="ing-note" aria-live="polite">Нажмите на вещество, чтобы прочитать пояснение.</p>';
-    bindIngredients($('.inci', out), a.items, $('.ing-note', out));
+    $('#check-list').innerHTML = v.map(function (x) { return '<li class="v-' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('');
+    var mw = $('#check-wall');
+    mw.innerHTML = inciHTML(a.items);
+    var note = $('#check-note');
+    if (!note) { note = document.createElement('p'); note.id = 'check-note'; note.className = 'mini-note'; mw.after(note); }
+    note.textContent = 'Нажмите на вещество, чтобы прочитать пояснение.';
+    bindIngredients(mw, a.items, note);
+    if (!REDUCED) $('#check-n').animate([{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.2,.7,.2,1)' });
   }
+
+  /* ---------- Деньги за брендом: расследование «Сойки» ---------- */
+  (function () {
+    var p = byId('soyka-shampoo');
+    $('#chain').innerHTML = p.chain.map(function (c) {
+      return '<li' + (c.bad ? ' class="bad"' : '') + ' data-rise><b>' + esc(c.who) + '</b><small>' + esc(c.role) + '</small></li>';
+    }).join('');
+    $('#stamps').innerHTML = p.claims.map(function (c) {
+      return '<div class="stamp" data-rise><span class="seal">' + CLAIM[c.s] + '</span><q>' + esc(c.t.replace(/[«»]/g, '')) + '</q><p>' + esc(c.src) + '.</p></div>';
+    }).join('');
+  })();
 
   /* ---------- Рейтинг ---------- */
   var state = { cat: 'Все', noAnimal: false, pregnancy: false, open: null };
   var cats = ['Все'].concat(VF.PRODUCTS.map(function (p) { return p.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
-  $('#cats').innerHTML = cats.map(function (c) { return '<button type="button" class="chip" aria-pressed="' + (c === 'Все') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+  $('#cats').innerHTML = cats.map(function (c) { return '<button type="button" aria-pressed="' + (c === 'Все') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
   $('#cats').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-cat]'); if (!b) return;
     state.cat = b.dataset.cat;
-    document.querySelectorAll('#cats .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('#cats button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     renderList();
   });
   $('#f-animal').addEventListener('change', function (e) { state.noAnimal = e.target.checked; renderList(); });
   $('#f-preg').addEventListener('change', function (e) { state.pregnancy = e.target.checked; renderList(); });
+
+  function receipt(p, s) {
+    return '<dl class="receipt">' +
+      '<div><dt>Состав, 40%</dt><dd>' + s.comp + '</dd></div><div><dt>Производство и энергия, 20%</dt><dd>' + p.prod + '</dd></div>' +
+      '<div><dt>Этика и животные, 20%</dt><dd>' + p.ethics + '</dd></div><div><dt>Деньги за брендом, 20%</dt><dd>' + p.money + '</dd></div>' +
+      s.pen.map(function (x) { return '<div class="pen"><dt>' + esc(x.t) + '</dt><dd>−' + x.v + '</dd></div>'; }).join('') + '</dl>';
+  }
+
+  function detail(r) {
+    var p = r.p;
+    return '<div class="detail">' +
+      '<div><h3>Из чего сложилась оценка</h3>' + receipt(p, r.s) +
+      '<p class="meta">Тесты на животных: ' + ANIMAL[p.animal] + '. ' + (p.cert.length ? 'Сертификаты: ' + esc(p.cert.join(', ')) + '.' : 'Сертификатов нет.') + '</p></div>' +
+      '<div><h3>Состав</h3><p class="mini-wall">' + inciHTML(r.a.items) + '</p><p class="mini-note">Нажмите на вещество.</p>' +
+      '<h3>Обещания бренда</h3><ul class="claims">' + (p.claims || []).map(function (c) { return '<li><span class="claim-s c-' + c.s + '">' + CLAIM[c.s] + ':</span> <b>' + esc(c.t) + '</b><small>' + esc(c.src) + '</small></li>'; }).join('') + '</ul></div>' +
+      '<div><h3>Кому принадлежит</h3><ul class="d-chain">' + p.chain.map(function (c) { return '<li' + (c.bad ? ' class="bad"' : '') + '><b>' + esc(c.who) + '</b><small>' + esc(c.role) + '</small></li>'; }).join('') + '</ul>' +
+      '<h3>Что менялось</h3><ul class="events">' + p.events.map(function (e) { return '<li><b>' + esc(e.d.split('-').reverse().join('.')) + '</b> ' + esc(e.t) + '</li>'; }).join('') + '</ul>' +
+      '<p class="meta">Бренд может оспорить оценку: присылает документы, мы перепроверяем и публикуем ответ рядом.</p></div></div>';
+  }
 
   function renderList() {
     var rows = VF.PRODUCTS.map(function (p) { return { p: p, s: productScore(p), a: analyze(p.inci) }; })
@@ -171,59 +212,72 @@
       .filter(function (r) { return !state.pregnancy || r.a.preg.length === 0; })
       .sort(function (x, y) { return y.s.total - x.s.total; });
     var list = $('#list');
-    if (!rows.length) { list.innerHTML = '<li class="empty">Под эти фильтры ничего не подходит. Снимите один из них.</li>'; return; }
+    if (!rows.length) { list.innerHTML = '<li><p class="empty">Под эти фильтры ничего не подходит. Снимите один из них.</p></li>'; return; }
     list.innerHTML = rows.map(function (r, i) {
       var g = grade(r.s.total), open = state.open === r.p.id;
-      return '<li class="item' + (open ? ' open' : '') + '">' +
-        '<button type="button" class="item-row" aria-expanded="' + open + '" data-id="' + r.p.id + '">' +
-        '<span class="rank">' + (i + 1) + '</span>' +
-        '<span class="item-title"><b>' + esc(r.p.brand) + '</b> ' + esc(r.p.name) + '<small>' + esc(r.p.cat) + ', ' + esc(r.p.origin) + '</small></span>' +
-        '<span class="item-flags">' + (r.p.animal === 'yes' ? '<span class="flag bad">тесты на животных</span>' : '') + ((r.p.claims || []).some(function (c) { return c.s === 'contradicts'; }) ? '<span class="flag bad">гринвошинг</span>' : '') + '</span>' +
-        '<span class="score sm g-' + g.k + '"><span class="score-n">' + r.s.total + '</span></span>' +
-        '</button>' + (open ? detail(r) : '') + '</li>';
+      var flags = (r.p.animal === 'yes' ? '<span>тесты на животных</span>' : '') + ((r.p.claims || []).some(function (c) { return c.s === 'contradicts'; }) ? '<span>гринвошинг</span>' : '') + ((r.p.pen || []).length ? '<span>нарушает нормы ЕС</span>' : '');
+      return '<li class="' + (open ? 'open' : '') + '"><button type="button" class="row" aria-expanded="' + open + '" data-id="' + r.p.id + '">' +
+        '<span class="rank-n">' + (i + 1) + '</span>' +
+        '<span class="row-t"><b>' + esc(r.p.brand) + ', ' + esc(r.p.name) + '</b><span>' + esc(r.p.cat) + '. ' + esc(r.p.origin) + '. ' + g.t + '</span></span>' +
+        '<span class="row-flags">' + flags + '</span>' +
+        '<span class="row-n g-' + g.k + '">' + r.s.total + '</span></button>' + (open ? detail(r) : '') + '</li>';
     }).join('');
-    if (state.open) {
-      var d = $('.detail', list);
-      if (d) bindIngredients($('.inci', d), rows.filter(function (r) { return r.p.id === state.open; })[0].a.items, $('.ing-note', d));
-    }
+    var d = $('.detail', list);
+    if (d) bindIngredients($('.mini-wall', d), rows.filter(function (r) { return r.p.id === state.open; })[0].a.items, $('.mini-note', d));
   }
   $('#list').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.item-row'); if (!b) return;
+    var b = ev.target.closest('.row'); if (!b) return;
     state.open = state.open === b.dataset.id ? null : b.dataset.id;
     renderList();
   });
 
-  function detail(r) {
-    var p = r.p;
-    return '<div class="detail">' +
-      '<div class="d-col"><h3>Из чего складывается оценка</h3><dl class="receipt">' +
-      row('Состав', r.s.comp, '40%') + row('Производство и энергия', p.prod, '20%') + row('Этика и животные', p.ethics, '20%') + row('Деньги за брендом', p.money, '20%') +
-      r.s.pen.map(function (x) { return '<div class="r pen"><dt>' + esc(x.t) + '</dt><dd>−' + x.v + '</dd></div>'; }).join('') +
-      '</dl><p class="meta">Тесты на животных: <b>' + ANIMAL[p.animal] + '</b>' + (p.cert.length ? '. Сертификаты: ' + esc(p.cert.join(', ')) : '. Сертификатов нет') + '.</p>' +
-      '<h3>Состав</h3><p class="inci">' + inciHTML(r.a.items) + '</p><p class="ing-note" aria-live="polite">Нажмите на вещество.</p></div>' +
-      '<div class="d-col"><h3>Что бренд обещает и что подтвердилось</h3><ul class="claims">' +
-      (p.claims || []).map(function (c) { return '<li><span class="claim-s c-' + c.s + '">' + CLAIM[c.s] + '</span><b>' + esc(c.t) + '</b><small>' + esc(c.src) + '</small></li>'; }).join('') + '</ul>' +
-      '<h3>Кому принадлежит бренд</h3><ol class="chain">' +
-      p.chain.map(function (c) { return '<li' + (c.bad ? ' class="bad"' : '') + '><b>' + esc(c.who) + '</b><small>' + esc(c.role) + '</small></li>'; }).join('') + '</ol>' +
-      '<h3>Что менялось</h3><ul class="events">' + p.events.map(function (e) { return '<li><time>' + esc(e.d) + '</time> ' + esc(e.t) + '</li>'; }).join('') + '</ul>' +
-      '<p class="meta">Бренд может оспорить оценку: присылает документы, мы перепроверяем и публикуем ответ рядом.</p></div></div>';
-  }
-
   /* ---------- Лента изменений ---------- */
   $('#feed').innerHTML = VF.FEED.map(function (f) {
-    var p = VF.PRODUCTS.filter(function (x) { return x.id === f.p; })[0];
-    return '<li><time>' + esc(f.d.split('-').reverse().join('.')) + '</time><span class="kind">' + esc(f.kind) + '</span><p>' + esc(f.t) + '</p><button type="button" class="link" data-open="' + f.p + '">Карточка «' + esc(p.brand) + '»</button></li>';
+    var p = byId(f.p), d = f.d.split('-');
+    return '<li data-rise><time datetime="' + f.d + '">' + d[2] + '.' + d[1] + '<br>' + d[0] + '</time><span class="kind">' + esc(f.kind) + '</span><p>' + esc(f.t) + '</p><button type="button" class="link" data-open="' + f.p + '">Открыть карточку «' + esc(p.brand) + '»</button></li>';
   }).join('');
   $('#feed').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-open]'); if (!b) return;
     state.open = b.dataset.open; state.cat = 'Все'; state.noAnimal = false; state.pregnancy = false;
     $('#f-animal').checked = false; $('#f-preg').checked = false;
-    document.querySelectorAll('#cats .chip').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.cat === 'Все'); });
+    document.querySelectorAll('#cats button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.cat === 'Все'); });
     renderList();
-    $('#rating').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('#rating').scrollIntoView();
   });
 
-  renderHero();
+  /* ---------- Движение: появление секций и дрейф фотографий ---------- */
+  function setupMotion() {
+    var risers = document.querySelectorAll('[data-rise], .formula');
+    if (REDUCED || !('IntersectionObserver' in window)) { risers.forEach(function (el) { el.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      var batch = entries.filter(function (e) { return e.isIntersecting; });
+      batch.forEach(function (e, i) {
+        e.target.style.transitionDelay = (i * 80) + 'ms';
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    risers.forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.f-part').forEach(function (el, i) { el.style.transitionDelay = (i * 120) + 'ms'; });
+
+    var drifts = document.querySelectorAll('.drift');
+    var ticking = false;
+    function drift() {
+      ticking = false;
+      var vh = innerHeight;
+      drifts.forEach(function (img) {
+        var r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        var t = (r.top + r.height / 2 - vh / 2) / vh;
+        img.style.transform = 'scale(1.12) translateY(' + (t * -6).toFixed(2) + '%)';
+      });
+    }
+    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
+    drift();
+  }
+
+  renderWall('soyka-shampoo');
   renderList();
+  setupMotion();
   VF.analyze = analyze; VF.productScore = productScore;
 })();
