@@ -31,7 +31,7 @@ test('claude-score sends answers only to the studio survey api', () => {
   const html = read('claude-score/index.html');
   assert.match(html, /https:\/\/studio\.fedrbodr\.com\/api\/claude-survey/);
   const urls = [...html.matchAll(/https:\/\/[a-z0-9.-]+[a-z0-9/._-]*/gi)].map(m => m[0]);
-  const foreign = urls.filter(u => !u.startsWith('https://fedrbodr.com') && !u.startsWith('https://studio.fedrbodr.com') && !u.startsWith('https://fonts.g'));
+  const foreign = urls.filter(u => !u.startsWith('https://fedrbodr.com') && !u.startsWith('https://studio.fedrbodr.com') && !u.startsWith('https://fonts.g') && !u.startsWith('https://telegram.me/'));
   assert.deepEqual(foreign, [], `unexpected external urls: ${foreign.join(', ')}`);
 });
 
