@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Что ты выжимаешь из Claude?</title>
-<meta name="description" content="Тест на 3 минуты: насколько глубоко ты используешь Claude — от чатов в веб-версии до агентов, памяти и автоматизации. Советы, где растут, и ссылка на комьюнити.">
+<title>Claude: скоринг аккаунта и опыт — 3 анкеты</title>
+<meta name="description" content="Три анкеты для тех, кто пользуется Claude или собирается: оценка опыта работы, чек-лист запуска нового аккаунта и отчёт о блокировке. Ответы идут в общую статистику.">
 <link rel="canonical" href="https://fedrbodr.com/claude-score/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fedrbodr.com/claude-score/">
-<meta property="og:title" content="Что ты выжимаешь из Claude?">
-<meta property="og:description" content="10 вопросов о работе с Claude. Насколько глубоко ты используешь инструмент и что попробовать следующим.">
+<meta property="og:title" content="Claude: скоринг аккаунта и опыт — 3 анкеты">
+<meta property="og:description" content="Оцени свой опыт работы с Claude, прогони чек-лист запуска нового аккаунта или сообщь о блокировке. Ответы попадают в общую статистику.">
 <meta property="og:image" content="https://fedrbodr.com/og-image.jpg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,9 +20,14 @@
   body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
   main{max-width:680px;margin:0 auto;padding:40px 20px 80px}
   .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 14px}
+  h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(28px,5.5vw,42px);line-height:1.08;margin:10px 0 14px}
   h1 em{font-style:normal;color:var(--acc)}
-  .lead{color:#c9cad1;margin:0 0 28px}
+  .lead{color:#c9cad1;margin:0 0 24px}
+  .tabs{display:flex;gap:8px;margin:0 0 22px;flex-wrap:wrap}
+  .tab{flex:1 1 180px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font:600 14px Inter,sans-serif;cursor:pointer;text-align:center}
+  .tab small{display:block;font-weight:400;color:var(--muted);margin-top:2px;font-size:12px}
+  .tab:hover{border-color:var(--acc)}
+  .tab.on{border-color:var(--acc);background:#2a2e45}
   .bar{height:4px;background:var(--line);border-radius:4px;margin:0 0 26px;overflow:hidden}
   .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
   .q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
@@ -44,140 +49,339 @@
   .muted{color:var(--muted);font-size:14px}
   .cta{display:block;text-align:center;margin-top:18px;background:var(--acc);color:#111;text-decoration:none;font-weight:600;border-radius:12px;padding:14px}
   .hidden{display:none}
+  .err{color:var(--red);font-size:14px;margin-top:10px}
+  .sent{color:var(--grn);font-size:14px;margin-top:8px}
 </style>
 </head>
 <body>
 <main>
-  <div class="kicker">Тест · 3 минуты · FedrBodr</div>
-  <h1>Что ты <em>выжимаешь</em> из Claude?</h1>
-  <p class="lead">Десять вопросов о работе с Claude: веб, десктоп, код, проекты, память, агенты. В конце — оценка, насколько глубоко ты используешь инструмент, и что попробовать следующим. Никаких данных никуда не отправляется: ответы остаются в браузере.</p>
+  <div class="kicker">FedrBodr · опрос про Claude</div>
+  <h1>Claude: <em>скоринг</em> и опыт — три анкеты</h1>
+  <p class="muted" style="margin:0 0 16px">Формально Claude недоступен в России: любой аккаунт могут закрыть в любой момент — это правила сервиса, а не «система баллов». Ниже — честная самооценка по пунктам публичных наблюдений (пост @make_claude, непроверенный), без гарантий. Третья вкладка — отчёт о факте блокировки: отчёты анонимны и идут в статистику сообщества.</p>
+  <p class="lead">Выбери свою ситуацию: первые две анкеты дают оценку и подсказки, третья собирает отчёты о блокировках.</p>
 
+  <div class="tabs" id="tabs"></div>
   <div class="bar"><i id="progress"></i></div>
   <div id="quiz"></div>
   <div id="result" class="hidden"></div>
 </main>
 
 <script>
-// Each option: depth points (higher = deeper Claude usage) and a tip when the answer is shallow.
-// The topic is honest self-assessment of tool usage, not any account-scoring folklore.
-const QUESTIONS = [
-  { id: "surface", title: "Где ты обычно работаешь с Claude?", hint: "Самый частый способ.", options: [
-    { t: "Веб-версия claude.ai, разовые вопросы", d: 4, tip: "Попробуй десктоп-приложение: оно держит контекст под рукой и умеет работать с файлами и окнами." },
-    { t: "Десктоп-приложение, постоянные чаты", d: 7 },
-    { t: "Claude Code в терминале или IDE", d: 10 },
-    { t: "Всё вместе: чаты, код, мобильный", d: 12 },
-  ]},
-  { id: "chats", title: "Что происходит с чатом после ответа?", options: [
-    { t: "Закрываю, контекст не сохраняется", d: 2, tip: "ЗаведиProjects: там накапливаются документы, инструкции и история — не приходится объяснять задачу заново." },
-    { t: "Иногда возвращаюсь в старые чаты", d: 5 },
-    { t: "Веду длинные чаты по одной теме неделями", d: 8 },
-    { t: "Работаю через Projects со своей базой файлов и инструкций", d: 12 },
-  ]},
-  { id: "memory", title: "Используешь ли память Claude?", options: [
-    { t: "Не знал, что она есть", d: 1, tip: "Включи память и заполни файлы: кто ты, чем занимаешься, стиль работы. Claude перестанет переспрашивать базовые вещи." },
-    { t: "Включил, но не заполнял", d: 4 },
-    { t: "Заполнил основные факты о себе и работе", d: 9 },
-    { t: "Поддерживаю память постоянно, там вся специфика моей работы", d: 12 },
-  ]},
-  { id: "custom-instructions", title: "Есть ли у тебя свои инструкции под задачи?", options: [
-    { t: "Нет, пишу промпты каждый раз с нуля", d: 2, tip: "Вынеси повторяющиеся правила в инструкции проекта или CLAUDE.md — один раз написал, работает всегда." },
-    { t: "Держу шаблоны промптов в заметках", d: 6 },
-    { t: "CLAUDE.md или инструкции проекта настроены", d: 11 },
-    { t: "Целая библиотека: инструкции, скиллы, команды под каждый тип задач", d: 14 },
-  ]},
-  { id: "code", title: "Как Claude помогает с кодом?", hint: "Если кода нет вовсе — выбери первое.", options: [
-    { t: "Не программирую с его помощью", d: 3, tip: "Даже без разработки Claude Code полезен: автоматизация рутины, скрипты, работа с файлами на компьютере." },
-    { t: "Копирую куски кода в чат и обратно", d: 5, tip: "Попробуй Claude Code: он сам читает проект, правит файлы и запускает тесты, без копипасты." },
-    { t: "Claude Code правит файлы в моём проекте", d: 10 },
-    { t: "Делегирую задачи целиком: от постановки до проверки тестов", d: 14 },
-  ]},
-  { id: "agents", title: "Пробовал ли агентов и автоматизацию?", options: [
-    { t: "Нет, только диалоги", d: 2, tip: "Начни с малого: один агент в Claude Code на регулярную рутину — ревью, отчёт, чистка данных." },
-    { t: "Слышал, но не настраивал", d: 5 },
-    { t: "Запускал сабагентов или MCP-серверы", d: 10 },
-    { t: "Агенты и пайплайны работают у меня регулярно", d: 14 },
-  ]},
-  { id: "plan", title: "Какой у тебя план?", options: [
-    { t: "Бесплатная версия", d: 2, tip: "Если Claude уже экономит тебе время, посчитай часы против цены Pro — часто окупается в первую неделю." },
-    { t: "Pro", d: 7 },
-    { t: "Max или активный API", d: 11 },
-    { t: "Считаю расходы и слежу, чтобы инструмент окупался", d: 13 },
-  ]},
-  { id: "rhythm", title: "Как часто обращаешься к Claude?", options: [
-    { t: "Раз в пару недель или реже", d: 2, tip: "Правило простое: любая задача дольше пяти минут — сначала спроси Claude. Через месяц это станет привычкой." },
-    { t: "Пару раз в неделю по мелочи", d: 6 },
-    { t: "Каждый рабочий день", d: 11 },
-    { t: "Держу открытым постоянно, это основной рабочий инструмент", d: 14 },
-  ]},
-  { id: "habits", title: "Как ставишь задачи?", options: [
-    { t: "«Сделай красиво», дальше по ситуации", d: 3, tip: "Пиши контекст: цель, ограничения, формат результата. Качество ответа вырастает сразу и бесплатно." },
-    { t: "Формулирую подробно, но в чате вручную", d: 7 },
-    { t: "Использую структуру: роль, контекст, критерии готового результата", d: 11 },
-    { t: "Собрал свои проверенные шаблоны задач и переиспользую их", d: 14 },
-  ]},
-  { id: "verify", title: "Проверяешь ли результат Claude?", options: [
-    { t: "Доверяю как есть", d: 4, tip: "Модели ошибаются. Проси показывать источники, запускать тесты, проверять факт за фактом — время окупается." },
-    { t: "Просматриваю глазами", d: 8 },
-    { t: "Проверяю фактами, тестами или вторым мнением", d: 12 },
-    { t: "Автоматические проверки встроены в процесс", d: 14 },
-  ]},
-];
-const MAX_DEPTH = QUESTIONS.reduce((s, q) => s + Math.max(...q.options.map(o => o.d)), 0);
+// Скоринг — самооценка по пунктам публичного обсуждения (см. пост @make_claude),
+// а не официальный скоринг Anthropic. Каждый пункт: d — вклад в итог,
+// tip — подсказка, когда ответ слабый.
+const API_URL = "https://studio.fedrbodr.com/api/claude-survey";
 
-const answers = {};
-let step = 0;
+const FORMS = [
+  {
+    id: "active",
+    name: "Аккаунт уже работает",
+    hint: "Оценка жизнеспособности",
+    title: "Как живётся твоему аккаунту?",
+    lead: "Пара минут о том, как устроена твоя работа с Claude. В конце — оценка устойчивости текущей настройки.",
+  },
+  {
+    id: "launch",
+    name: "Запускаю новый аккаунт",
+    hint: "Чек-лист перед стартом",
+    title: "Чек-лист запуска нового аккаунта",
+    lead: "Отметь, как ты готовишься к регистрации и первым платежам. В конце — оценка готовности и подсказки по слабым местам.",
+  },
+  {
+    id: "ban",
+    name: "Аккаунт заблокировали",
+    hint: "Отчёт о факте бана",
+    title: "Что случилось с аккаунтом?",
+    lead: "Расскажи, что произошло и на какой настройке это случилось. Скоринга здесь нет — эти отчёты мы агрегируем в статистику для сообщества.",
+  },
+];
+
+const QUESTIONS = {
+  active: [
+    { id: "country", title: "Из какой страны обычно заходишь?", options: [
+      { t: "Из поддерживаемой (США, ЕС и т.п.), с локального IP", d: 12 },
+      { t: "Из поддерживаемой, но через прокси/VPN", d: 9, tip: "Прокси внутри поддерживаемой страны — лишнее звено. Если IP стабильный, часто надёжнее работать с локального." },
+      { t: "Из России или другой неподдерживаемой страны, IP стабильный", d: 6, tip: "Формально Claude недоступен в России, и Anthropic может закрыть аккаунт в любой момент — это базовый риск, его не убирает ни одна настройка." },
+      { t: "Из России или другой неподдерживаемой страны, IP часто меняется", d: 3, tip: "Частая смена IP — главный подозрительный сигнал по всем наблюдениям. Стабильный выделенный IP ценнее «красивого», но прыгающего." },
+    ]},
+    { id: "ip_kind", title: "Какой у тебя выход в интернет для Claude?", options: [
+      { t: "Домашний/офисный IP поддерживаемой страны, всегда один", d: 12 },
+      { t: "Личный VPS или выделенный прокси, один адрес месяцами", d: 11, tip: "Хорошая стабильность. Держи один адрес под один аккаунт — и не переиспользуй его для других сервисов с «серой» репутацией." },
+      { t: "Коммерческий VPN/прокси-сервис с ротацией адресов", d: 6, tip: "Ротация адресов внутри пула провайдера выглядит как входы разных людей. Фиксированный выделенный адрес у того же провайдера обычно спокойнее." },
+      { t: "Мобильный интернет, адрес меняется постоянно", d: 4, tip: "Мобильные CGNAT-адреса меняются, но принадлежат одному оператору — по наблюдениям это терпимо, всё же лучше зафиксировать что-то одно." },
+    ]},
+    { id: "accounts_per_ip", title: "Сколько аккаунтов Claude ходит с этого IP?", options: [
+      { t: "Один, только мой", d: 12 },
+      { t: "Два-три своих, разными людьми", d: 7, tip: "Несколько аккаунтов с одного адреса — фактор подозрительности. Разнеси их по разным адресам, если можешь." },
+      { t: "Много своих или общих с другими людьми", d: 3, tip: "Высокая параллельность с одного адреса — самый частый сценарий массовых банов по наблюдениям." },
+    ]},
+    { id: "devices", title: "С каких устройств заходишь?", options: [
+      { t: "Один компьютер, один основной браузер или клиент", d: 12 },
+      { t: "Компьютер + телефон, оба постоянно", d: 9, tip: "Несколько постоянных устройств — нормально. Риск появляется, когда устройств и браузеров становится много." },
+      { t: "Много устройств: рабочий ПК, ноутбук, планшет, чужие машины", d: 5, tip: "Каждое новое устройство — новый отпечаток. Сократи до одного-двух основных." },
+    ]},
+    { id: "plan", title: "Какой у тебя план и как платишь?", hint: "Ориентир по ценам: Pro — около 20$/мес, Max 5x — около 100$/мес, Max 20x — около 200$/мес.", options: [
+      { t: "Pro (~20$/мес), карта иностранного банка", d: 12 },
+      { t: "Pro (~20$/мес), Google Play / App Store", d: 10 },
+      { t: "Max (~100–200$/мес), карта иностранного банка", d: 12 },
+      { t: "Max (~100–200$/мес), виртуальная карта", d: 7, tip: "Виртуальные карты по наблюдениям чаще проходят с задержкой или KYC. Реальная карта иностранного банка весит больше." },
+      { t: "Бесплатная версия", d: 5, tip: "Платные аккаунты живут спокойнее: платёж подтверждает личность. Но плати только если готов к условиям сервиса." },
+    ]},
+    { id: "age", title: "Сколько аккаунту?", options: [
+      { t: "Больше года", d: 12 },
+      { t: "Полгода — год", d: 9 },
+      { t: "Пару месяцев", d: 6 },
+      { t: "Меньше месяца", d: 3, tip: "Молодой аккаунт — тонкая кожа. Первые недели не нагружай его: без максимальных лимитов и резких смен настроения использования." },
+    ]},
+    { id: "usage", title: "Как выжимаешь лимиты?", options: [
+      { t: "Равномерно в течение дня, до лимита не дохожу", d: 12 },
+      { t: "Иногда дохожу до лимита, но не каждый день", d: 8 },
+      { t: "Выжимаю до упора почти каждый день", d: 4, tip: "Работа «в пол» каждый день — типичный профиль, за которым следят. Чередуй нагрузку или распредели по двум аккаунтам, если они у тебя есть." },
+    ]},
+    { id: "changes", title: "Менял ли что-то в последний месяц?", hint: "IP, устройство, почта, платёжная карта.", options: [
+      { t: "Ничего не менялось", d: 12 },
+      { t: "Менялось что-то одно", d: 8 },
+      { t: "Менялось много всего сразу", d: 4, tip: "Резкая смена IP + устройства + карты одновременно — классический триггер наблюдения. Меняй по одному фактору за раз." },
+    ]},
+    { id: "history", title: "Был ли уже сброс логина или предупреждение?", options: [
+      { t: "Нет, ничего такого", d: 12 },
+      { t: "Был один раз, давно", d: 6, tip: "Однократный сброс обычно проходит бесследно, но второй подряд — уже сигнал. Снизь нагрузку после любого сброса." },
+      { t: "Повторяется регулярно", d: 3, tip: "Регулярные сбросы — вероятный «период наблюдения» из обсуждений. Не добавляй новых изменений в настройку и не наращивай нагрузку." },
+    ]},
+    { id: "hygiene", title: "Совпадают ли язык, часовой пояс и страна IP?", options: [
+      { t: "Да, всё сходится и не меняется", d: 12 },
+      { t: "Примерно, изредка расходится", d: 8 },
+      { t: "Не слежу за этим вообще", d: 5, tip: "Совпадение часового пояса, локали и страны IP — дешёвая дисциплина, которая снимает лишние вопросы у любой антифрод-системы." },
+    ]},
+  ],
+  launch: [
+    { id: "country", title: "Откуда будешь работать?", options: [
+      { t: "Реально нахожусь в поддерживаемой стране", d: 14 },
+      { t: "В неподдерживаемой, IP будет стабильным и одним", d: 8, tip: "Формально Claude недоступен в России — Anthropic может закрыть аккаунт в любой момент. Стабильный IP снижает шум, но не отменяет это правило." },
+      { t: "В неподдерживаемой, IP пока не выбран / публичный VPN", d: 3, tip: "Сначала реши вопрос с адресом: личный VPS или выделенный адрес в поддерживаемой стране, один и навсегда. Публичный VPN — худший старт." },
+    ]},
+    { id: "email", title: "Какую почту возьмёшь?", options: [
+      { t: "Своё доменное имя (me@mydomain.tld)", d: 14 },
+      { t: "Gmail или другой массовый сервис, свежий ящик", d: 8, tip: "Gmail работает, но по наблюдениям ценится меньше, чем почта на своём домене или сервисы с репутацией «для профессионалов»." },
+      { t: "Временная/одноразовая почта", d: 2, tip: "Одноразовая почта — прямой сигнал «аккаунт на выброс». Бери постоянную, с которой готов жить годами." },
+    ]},
+    { id: "phone", title: "Понадобится номер телефона — какой есть?", options: [
+      { t: "Свой постоянный номер, привязываю к основному аккаунту", d: 14 },
+      { t: "Отдельный номер, купленный под этот аккаунт", d: 9, tip: "Отдельный номер норм, но виртуальные номера массовой продажи — красный флаг. Один номер — один аккаунт." },
+      { t: "Виртуальный номер из сервиса массовых аренд", d: 3, tip: "Номера из массовой аренды могли уже побывать в десятках аккаунтов. Лучше постоянный свой." },
+    ]},
+    { id: "timing", title: "Когда планируешь оформить подписку?", hint: "Цены: Pro — около 20$/мес, Max 5x — около 100$/мес, Max 20x — около 200$/мес.", options: [
+      { t: "Через несколько дней после регистрации, начиная с Pro (~20$)", d: 14, tip: "По наблюдениям, подписка в первые же минуты после регистрации и сразу Max — самый подозрительный старт." },
+      { t: "Сразу после регистрации, но только Pro (~20$)", d: 9 },
+      { t: "Сразу после регистрации и сразу Max (~100–200$)", d: 4, tip: "Резкий прыжок «новый аккаунт → Max» попадает в период наблюдения чаще всего. Подожди пару дней, начни с Pro." },
+    ]},
+    { id: "payment", title: "Чем будешь платить?", options: [
+      { t: "Реальная карта иностранного банка", d: 14 },
+      { t: "Google Play / App Store", d: 11 },
+      { t: "Виртуальная карта", d: 6, tip: "Виртуалки по наблюдениям чаще триггерят KYC. Если есть доступ к реальной карте иностранного банка — она надёжнее." },
+      { t: "Ещё не решил", d: 5, tip: "Реши до регистрации: смена платёжного метода в первый месяц — лишний повод для внимания." },
+    ]},
+    { id: "device", title: "С какого устройства будет первый вход?", options: [
+      { t: "С постоянного компьютера, где аккаунт и будет жить", d: 14 },
+      { t: "С телефона через мобильное приложение", d: 10, tip: "По наблюдениям мобильная регистрация добавляет баллов доверия — можно начать с приложения, а продолжить с компьютера." },
+      { t: "С любого доступного, потом посмотрим", d: 5, tip: "Первое устройство запоминается. Лучше начать с того, где будешь работать постоянно." },
+    ]},
+    { id: "first_week", title: "Какой план на первую неделю?", options: [
+      { t: "Спокойное использование без рывков, никаких смен настроения", d: 14 },
+      { t: "Обычная работа, как получится", d: 8 },
+      { t: "Сразу максимум: выжать лимиты, протестировать всё, подключить команды", d: 3, tip: "Резкий старт с полными лимитами и параллельными сессиями — типичный профиль ботоводителя. Дай аккаунту неделю спокойной жизни." },
+    ]},
+    { id: "profile", title: "Часовой пояс, язык и локаль устройства?", options: [
+      { t: "Настрою всё под страну IP и не буду трогать", d: 14 },
+      { t: "Совпадает и так, проверю перед стартом", d: 11 },
+      { t: "Не буду настраивать, как есть", d: 5, tip: "Сходящиеся часовой пояс, локаль и язык — дешёвая дисциплина, которая экономит нервы потом." },
+    ]},
+  ],
+  ban: [
+    { id: "country", title: "Из какой страны ты обычно заходил?", options: [
+      { t: "Поддерживаемая, локальный IP", w: 0 },
+      { t: "Поддерживаемая, через прокси/VPN", w: 1 },
+      { t: "Неподдерживаемая (например, Россия), стабильный IP", w: 2 },
+      { t: "Неподдерживаемая, IP менялся часто", w: 3 },
+    ]},
+    { id: "ip_kind", title: "Какой был выход в интернет?", options: [
+      { t: "Домашний/офисный IP", w: 0 },
+      { t: "Личный VPS или выделенный прокси", w: 1 },
+      { t: "Коммерческий VPN/прокси с ротацией", w: 2 },
+      { t: "Мобильный интернет", w: 2 },
+    ]},
+    { id: "accounts_per_ip", title: "Сколько аккаунтов ходило с этого IP?", options: [
+      { t: "Один", w: 0 },
+      { t: "Два-три", w: 1 },
+      { t: "Четыре и больше", w: 3 },
+    ]},
+    { id: "plan", title: "Какой был план?", options: [
+      { t: "Free", w: 1 },
+      { t: "Pro", w: 0 },
+      { t: "Max", w: 0 },
+      { t: "API", w: 0 },
+    ]},
+    { id: "payment", title: "Как платил?", options: [
+      { t: "Карта иностранного банка", w: 0 },
+      { t: "Google Play / App Store", w: 0 },
+      { t: "Виртуальная карта", w: 1 },
+      { t: "Не платил / free", w: 1 },
+    ]},
+    { id: "age", title: "Сколько было аккаунту?", options: [
+      { t: "Больше года", w: 0 },
+      { t: "Полгода — год", w: 0 },
+      { t: "1-3 месяца", w: 1 },
+      { t: "Меньше месяца", w: 2 },
+    ]},
+    { id: "before", title: "Что было прямо перед блокировкой?", hint: "Выбери главное.", options: [
+      { t: "Ничего необычного, обычная работа", w: 0 },
+      { t: "Сброс логина / выход из сессий", w: 2 },
+      { t: "Смена IP или устройства", w: 2 },
+      { t: "Смена платёжной карты или продление подписки", w: 1 },
+      { t: "Резко выросла нагрузка (лимиты, параллельные сессии)", w: 2 },
+    ]},
+    { id: "outcome", title: "Чем всё закончилось на данный момент?", hint: "Этот ответ станет итоговым статусом отчёта.", options: [
+      { t: "Предупреждение, аккаунт работает", w: 0, outcome: "warning" },
+      { t: "Циклится выход из аккаунта (login loop)", w: 1, outcome: "logout-loop" },
+      { t: "Аккаунт приостановлен, жду решения", w: 2, outcome: "suspended" },
+      { t: "Заблокировали окончательно", w: 3, outcome: "banned" },
+      { t: "Аккаунт восстановили после обращения", w: 0, outcome: "restored" },
+    ]},
+  ],
+};
+
+const FORM_META = { active: "active", launch: "launch", ban: "ban" };
+
+const state = { form: null, step: 0, answers: {}, result: null, sending: false, sent: false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+function scoreOf(formId, answers) {
+  const qs = QUESTIONS[formId];
+  const total = qs.reduce((s, q) => s + Math.max(...q.options.map(o => o.d ?? (3 - o.w))), 0);
+  const got = qs.reduce((s, q) => s + q.options[answers[q.id]].d, 0);
+  return Math.round(got / total * 100);
+}
+
+function verdictFor(pct) {
+  if (pct >= 75) return { color: "var(--grn)", title: "Прочная конфигурация", text: "По пунктам публичных наблюдений твой профиль выглядит устойчиво. Гарантий это не даёт — но типичные триггеры ты не собираешь." };
+  if (pct >= 50) return { color: "var(--acc)", title: "Рабочий, с нюансами", text: "База в порядке, но пара факторов складывается в подозрительный профиль. Советы ниже подскажут, что подтянуть." };
+  if (pct >= 30) return { color: "var(--yel)", title: "Тонкое место", text: "Несколько факторов одновременно повышают внимание к аккаунту. Разбери советы ниже — обычно достаточно убрать один-два." };
+  return { color: "var(--red)", title: "Высокий риск", text: "Такой профиль по наблюдениям чаще всего попадает в проверки. Это не приговор — но стоит переехать на более спокойную настройку." };
+}
+
+function launchVerdictFor(pct) {
+  if (pct >= 75) return { color: "var(--grn)", title: "Готов к запуску", text: "Почти все факторы учтены. По наблюдениям это самый спокойный старт, который можно собрать." };
+  if (pct >= 50) return { color: "var(--acc)", title: "Почти готов", text: "Основное схвачено, но есть слабые места. Пройди советы ниже до регистрации — потом часть будет менять поздно." };
+  return { color: "var(--yel)", title: "Сыро для старта", text: "Несколько вещей лучше решить до регистрации: почта, IP и план платежей задают всё дальнейшее." };
+}
+
+function renderTabs() {
+  $("#tabs").innerHTML = FORMS.map((f, i) =>
+    `<button class="tab ${state.form === f.id ? "on" : ""}" data-i="${i}">${esc(f.name)}<small>${esc(f.hint)}</small></button>`
+  ).join("");
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => startForm(FORMS[b.dataset.i].id));
+}
+
+function startForm(id) {
+  state.form = id; state.step = 0; state.answers = {}; state.result = null; state.sent = false;
+  $("#result").classList.add("hidden");
+  $("#quiz").classList.remove("hidden");
+  renderTabs(); render();
+}
+
 function render() {
-  const q = QUESTIONS[step];
-  $("#progress").style.width = (step / QUESTIONS.length * 100) + "%";
-  const body = q.options.map((o, i) => `<button class="opt ${answers[q.id] === i ? "on" : ""}" data-i="${i}">${esc(o.t)}</button>`).join("");
-  $("#quiz").innerHTML = `<div class="q">
-    <div class="muted">Вопрос ${step + 1} из ${QUESTIONS.length}</div>
-    <h2>${esc(q.title)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : `<p class="hint"></p>`}
-    ${body}
-    <div class="nav">
-      <button class="btn ghost" id="back" ${step === 0 ? "disabled" : ""}>Назад</button>
-    </div></div>`;
-  $("#back").onclick = () => { step--; render(); };
+  const qs = QUESTIONS[state.form];
+  const q = qs[state.step];
+  $("#progress").style.width = (state.step / qs.length * 100) + "%";
+  const body = q.options.map((o, i) => `<button class="opt ${state.answers[q.id] === i ? "on" : ""}" data-i="${i}">${esc(o.t)}</button>`).join("");
+  $("#quiz").innerHTML = `
+    <p class="muted" style="margin:0 0 10px">${esc(FORMS.find(f => f.id === state.form).lead)}</p>
+    <div class="q">
+      <div class="muted">Вопрос ${state.step + 1} из ${qs.length}</div>
+      <h2>${esc(q.title)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : `<p class="hint"></p>`}
+      ${body}
+      <div class="nav">
+        <button class="btn ghost" id="back" ${state.step === 0 ? "disabled" : ""}>Назад</button>
+      </div>
+    </div>`;
+  $("#back").onclick = () => { if (state.step > 0) { state.step--; render(); } };
   document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    answers[q.id] = +b.dataset.i;
-    if (step < QUESTIONS.length - 1) { step++; render(); } else finish();
+    state.answers[q.id] = +b.dataset.i;
+    if (state.step < qs.length - 1) { state.step++; render(); } else finish();
   });
 }
 
-function verdictFor(depth) {
-  if (depth >= 70) return { color: "var(--grn)", title: "Сидишь за рулём", text: "Ты используешь Claude глубже большинства: проекты, память, агенты, проверки. Дальше растёт уже не навык, а выстраивание процессов вокруг него." };
-  if (depth >= 45) return { color: "var(--acc)", title: "Уверенный пользователь", text: "База крепкая, но часть силы Claude пока простаивает. Один-два совета ниже дадут заметный прирост уже на этой неделе." };
-  if (depth >= 25) return { color: "var(--yel)", title: "Поверхностный режим", text: "Пока это умный чат, а не рабочий инструмент. Projects, память и Claude Code меняют ощущение от работы сильнее, чем кажется со стороны." };
-  return { color: "var(--red)", title: "Только прикоснулся", text: "Сейчас ты видишь процентов пять того, что умеет Claude. Начни с одного: заведи проект под свою основную задачу и веди её там неделю." };
+function collectAnswersPayload(formId) {
+  const out = {};
+  for (const q of QUESTIONS[formId]) out[q.id] = q.options[state.answers[q.id]].t;
+  return out;
+}
+
+async function sendToApi(payload) {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return res.status === 202;
+  } catch { return false; }
 }
 
 function finish() {
   $("#progress").style.width = "100%";
-  const depth = Math.round(QUESTIONS.reduce((s, q) => s + q.options[answers[q.id]].d, 0) / MAX_DEPTH * 100);
-  const v = verdictFor(depth);
-  const tips = QUESTIONS.map(q => q.options[answers[q.id]].tip).filter(Boolean);
+  const qs = QUESTIONS[state.form];
+  const chosen = qs.map(q => q.options[state.answers[q.id]].t);
+
+  let meterBlock = "";
+  let tips = [];
+  if (state.form === "ban") {
+    const outcome = qs.find(q => q.id === "outcome").options[state.answers.outcome].outcome;
+    meterBlock = `
+      <div class="q verdict">
+        <div class="muted">Статус твоего отчёта</div>
+        <div class="vtitle">${esc(qs.find(q => q.id === "outcome").options[state.answers.outcome].t)}</div>
+        <p class="muted" style="margin:0">Отчёт сохранён анонимно. Мы агрегируем такие истории и публикуем статистику в сообществе — какие настройки чаще всего сопровождают блокировки.</p>
+      </div>`;
+    state.result = { form: "ban", outcome, answers: collectAnswersPayload("ban") };
+  } else {
+    const pct = scoreOf(state.form, state.answers);
+    const v = state.form === "launch" ? launchVerdictFor(pct) : verdictFor(pct);
+    tips = qs.map(q => q.options[state.answers[q.id]].tip).filter(Boolean);
+    meterBlock = `
+      <div class="q verdict">
+        <div class="muted">${state.form === "launch" ? "Готовность к запуску" : "Устойчивость настройки"}</div>
+        <div class="meter" style="color:${v.color}">${pct}%</div>
+        <div class="vtitle">${v.title}</div>
+        <p class="muted" style="margin:0">${v.text}</p>
+      </div>`;
+    state.result = { form: state.form, score: pct, answers: collectAnswersPayload(state.form) };
+  }
+
   $("#quiz").classList.add("hidden");
   $("#result").classList.remove("hidden");
   $("#result").innerHTML = `
-    <div class="q verdict">
-      <div class="muted">Насколько глубоко ты используешь Claude</div>
-      <div class="meter" style="color:${v.color}">${depth}%</div>
-      <div class="vtitle">${v.title}</div>
-      <p class="muted" style="margin:0">${v.text}</p>
-    </div>
-    ${tips.length ? `<div class="card"><h3>Что попробовать</h3><ul>${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+    ${meterBlock}
+    ${tips.length ? `<div class="card"><h3>Что подтянуть</h3><ul>${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
     <div class="card"><h3>Твои ответы</h3>
-      <ul class="muted">${QUESTIONS.map(q => `<li>${esc(q.title)} — ${esc(q.options[answers[q.id]].t)}</li>`).join("")}</ul></div>
-    <div class="card"><h3>Честное предупреждение</h3><p class="muted" style="margin:0">Это самооценка использования инструмента, а не какой-либо официальный скоринг. Гуляющие по сети истории про «систему баллов» и риск блокировки аккаунтов — непроверенные наблюдения отдельных людей, Anthropic их не подтверждал. Любые цифры из таких постов не стоит принимать за факты.</p></div>
+      <ul class="muted">${qs.map((q, i) => `<li>${esc(q.title)} — ${esc(chosen[i])}</li>`).join("")}</ul></div>
+    <div class="card"><h3>Честное предупреждение</h3><p class="muted" style="margin:0">Оценка — неофициальная самооценка по пунктам публичных обсуждений (например, поста @make_claude), а не официальный скоринг Anthropic. «Система баллов» не подтверждена компанией и может не соответствовать реальности. Claude официально недоступен в России: аккаунт могут закрыть в любой момент, ни одна настройка этого не гарантирует.</p></div>
+    <p class="sent hidden" id="sent-note">Ответ отправлен в общую статистику. Спасибо!</p>
+    <p class="err hidden" id="err-note">Не получилось отправить ответ в статистику (нет соединения или лимит). Оценка на экране верна, но в общую статистику она не попала.</p>
     <a class="cta" href="https://fedrbodr.com/prostranstvo/?utm_source=quiz&utm_medium=referral&utm_campaign=claude-score" target="_blank" rel="noopener">Разборы Claude и ИИ — в моём сообществе →</a>
     <div class="nav"><button class="btn ghost" id="again">Пройти заново</button></div>`;
-  $("#again").onclick = () => { for (const k in answers) delete answers[k]; step = 0; $("#result").classList.add("hidden"); $("#quiz").classList.remove("hidden"); render(); };
+
+  $("#again").onclick = () => { state.form = null; state.result = null; $("#result").classList.add("hidden"); $("#quiz").classList.add("hidden"); $("#progress").style.width = "0"; renderTabs(); };
+  // Отправка после рендера результата: оценка показывается сразу,
+  // статус отправки приходит отдельной строкой.
+  sendToApi(state.result).then(ok => {
+    const note = $(ok ? "#sent-note" : "#err-note");
+    if (note) note.classList.remove("hidden");
+  });
 }
 
-render();
+renderTabs();
 </script>
 </body>
 </html>
