@@ -20,4 +20,13 @@
   RedirectMatch 302 ^/go/chicano-li/?$ https://fedrbodr.com/prostranstvo/?utm_source=linkedin&utm_medium=social&utm_campaign=chicano-results-1009
   RedirectMatch 302 ^/go/chicano-story-tg/?$ https://fedrbodr.com/prostranstvo/?utm_source=telegram&utm_medium=social&utm_campaign=chicano-results-1009&utm_content=story
   RedirectMatch 302 ^/go/kofemen-story-tg/?$ https://fedrbodr.com/prostranstvo/?utm_source=telegram&utm_medium=social&utm_campaign=kofemen-1019&utm_content=story
+  RedirectMatch 302 ^/go/smekalka-tg/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=telegram&utm_medium=social&utm_campaign=smekalka-1102
+  RedirectMatch 302 ^/go/smekalka-story-tg/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=telegram&utm_medium=social&utm_campaign=smekalka-1102&utm_content=story
+  RedirectMatch 302 ^/go/smekalka-max/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=max&utm_medium=social&utm_campaign=smekalka-1102
+  RedirectMatch 302 ^/go/smekalka-vk/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=vk&utm_medium=social&utm_campaign=smekalka-1102
+  RedirectMatch 302 ^/go/smekalka-vkg/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=vk&utm_medium=social&utm_campaign=smekalka-1102&utm_content=group
+  RedirectMatch 302 ^/go/smekalka-li/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=linkedin&utm_medium=social&utm_campaign=smekalka-1102
+  RedirectMatch 302 ^/go/smekalka-tb/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=tumblr&utm_medium=social&utm_campaign=smekalka-1102
+  RedirectMatch 302 ^/go/smekalka-pin/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=pinterest&utm_medium=social&utm_campaign=smekalka-1102
+  RedirectMatch 302 ^/go/smekalka-discord/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=discord&utm_medium=social&utm_campaign=smekalka-1102
 </IfModule>
