@@ -10,10 +10,12 @@ const visibleText = html
   .replace(/data-en="[^"]*"|data-en='[^']*'/g, '')
   .replace(/<[^>]+>/g, ' ');
 
-test('hero leads with the personal IT guy promise in both languages', () => {
-  assert.match(hero, /<h1[^>]*data-ru="Ваш личный айтишник"/);
-  assert.match(hero, /data-en="Your personal IT guy"/);
-  assert.match(html, /<title[^>]*>Дмитрий Федоренко — ваш личный айтишник<\/title>/);
+test('hero leads with games and 3D maps for trade shows and events, with Ontico as proof', () => {
+  assert.match(hero, /<h1[^>]*data-ru="Игры и 3D-карты для выставок и мероприятий"/);
+  assert.match(hero, /data-en="Games and 3D maps for trade shows and events"/);
+  assert.match(hero, /Ontico: TeamLead Conf и HighLoad\+\+ 2026/);
+  assert.match(hero, /под ключ/);
+  assert.match(html, /<title[^>]*>Дмитрий Федоренко — игры и 3D-карты для выставок и мероприятий<\/title>/);
 });
 
 test('web projects and professional jargon are gone from the page', () => {
@@ -48,14 +50,17 @@ test('AI assistant form and floating card are removed', () => {
   assert.doesNotMatch(html, /assistant|studio\.fedrbodr\.com|<form|<textarea/);
 });
 
-test('examples keep checkable links', () => {
+test('examples keep checkable links: Ontico games first, then the festival map and a small-business case', () => {
   const examples = sectionOf('examples');
-  for (const id of ['ksy', 'prostranstvo', 'vezdepost']) assert.match(examples, new RegExp(`data-case="${id}"`));
+  const order = [...examples.matchAll(/data-case="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ['teamlead', 'prostranstvo', 'ksy']);
+  assert.match(examples, /href="\/teamlead-2026\/play\/kofemen\/"/);
+  assert.match(examples, /href="\/teamlead-2026\/"/);
+  assert.match(examples, /HighLoad\+\+ 2026/);
   assert.match(examples, /href="https:\/\/ksy-store\.ru\/"/);
   assert.match(examples, /href="\/chicano-day\/"/);
   assert.match(examples, /href="\/prostranstvo\/"/);
   assert.match(examples, /от 30 000 ₽/);
-  assert.match(examples, /href="https:\/\/vezdepost\.ru"/);
 });
 
 test('robots and sitemap exist with canonical URL', () => {
