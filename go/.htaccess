@@ -31,4 +31,7 @@
   RedirectMatch 302 ^/go/smekalka-discord/?$ https://github.com/FedrBodr/russkaya-smekalka?utm_source=discord&utm_medium=social&utm_campaign=smekalka-1102
   RedirectMatch 302 ^/go/vyzh-game-tg/?$ https://fedrbodr.com/vigivalovo/?utm_source=telegram&utm_medium=messenger&utm_campaign=vyzhivalovo-producer-1103&utm_content=game
   RedirectMatch 302 ^/go/vyzh-poly-tg/?$ https://polyglot.moscow/?utm_source=telegram&utm_medium=messenger&utm_campaign=vyzhivalovo-producer-1103&utm_content=landing
+  RedirectMatch 302 ^/go/tl-game/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=telegram&utm_medium=messenger&utm_campaign=ontico-demo-1107&utm_content=race
+  RedirectMatch 302 ^/go/tl-map/?$ https://fedrbodr.com/teamlead-2026/?utm_source=telegram&utm_medium=messenger&utm_campaign=ontico-demo-1107&utm_content=teamlead-map
+  RedirectMatch 302 ^/go/hl-map/?$ https://fedrbodr.com/highload-2026/?utm_source=telegram&utm_medium=messenger&utm_campaign=ontico-demo-1107&utm_content=highload-map
 </IfModule>
