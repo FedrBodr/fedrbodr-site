@@ -35,4 +35,5 @@
   RedirectMatch 302 ^/go/tl-map/?$ https://fedrbodr.com/teamlead-2026/?utm_source=telegram&utm_medium=messenger&utm_campaign=ontico-demo-1107&utm_content=teamlead-map
   RedirectMatch 302 ^/go/hl-map/?$ https://fedrbodr.com/highload-2026/?utm_source=telegram&utm_medium=messenger&utm_campaign=ontico-demo-1107&utm_content=highload-map
   RedirectMatch 302 ^/go/tlcar-map-tg/?$ https://fedrbodr.com/teamlead-2026/?utm_source=telegram&utm_medium=social&utm_campaign=tl-car-1109&utm_content=map
+  RedirectMatch 302 ^/go/tlcar-conf-tg/?$ https://teamleadconf.ru/moscow/2026/?utm_source=telegram&utm_medium=social&utm_campaign=tl-car-1109&utm_content=conf
 </IfModule>
