@@ -37,4 +37,17 @@
   RedirectMatch 302 ^/go/tlcar-map-tg/?$ https://fedrbodr.com/teamlead-2026/?utm_source=telegram&utm_medium=social&utm_campaign=tl-car-1109&utm_content=map
   RedirectMatch 302 ^/go/tlcar-conf-tg/?$ https://teamleadconf.ru/moscow/2026/?utm_source=telegram&utm_medium=social&utm_campaign=tl-car-1109&utm_content=conf
   RedirectMatch 302 ^/go/tlcar-race-tg/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=telegram&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race
+  RedirectMatch 302 ^/go/tlcar-conf-max/?$ https://teamleadconf.ru/moscow/2026/?utm_source=max&utm_medium=social&utm_campaign=tl-car-1109&utm_content=conf
+  RedirectMatch 302 ^/go/tlcar-map-max/?$ https://fedrbodr.com/teamlead-2026/?utm_source=max&utm_medium=social&utm_campaign=tl-car-1109&utm_content=map
+  RedirectMatch 302 ^/go/tlcar-race-max/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=max&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race
+  RedirectMatch 302 ^/go/tlcar-conf-vk/?$ https://teamleadconf.ru/moscow/2026/?utm_source=vk&utm_medium=social&utm_campaign=tl-car-1109&utm_content=conf
+  RedirectMatch 302 ^/go/tlcar-map-vk/?$ https://fedrbodr.com/teamlead-2026/?utm_source=vk&utm_medium=social&utm_campaign=tl-car-1109&utm_content=map
+  RedirectMatch 302 ^/go/tlcar-race-vk/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=vk&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race
+  RedirectMatch 302 ^/go/tlcar-conf-vkg/?$ https://teamleadconf.ru/moscow/2026/?utm_source=vk&utm_medium=social&utm_campaign=tl-car-1109&utm_content=conf-group
+  RedirectMatch 302 ^/go/tlcar-map-vkg/?$ https://fedrbodr.com/teamlead-2026/?utm_source=vk&utm_medium=social&utm_campaign=tl-car-1109&utm_content=map-group
+  RedirectMatch 302 ^/go/tlcar-race-vkg/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=vk&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race-group
+  RedirectMatch 302 ^/go/tlcar-conf-li/?$ https://teamleadconf.ru/moscow/2026/?utm_source=linkedin&utm_medium=social&utm_campaign=tl-car-1109&utm_content=conf
+  RedirectMatch 302 ^/go/tlcar-map-li/?$ https://fedrbodr.com/teamlead-2026/?utm_source=linkedin&utm_medium=social&utm_campaign=tl-car-1109&utm_content=map
+  RedirectMatch 302 ^/go/tlcar-race-li/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=linkedin&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race
+  RedirectMatch 302 ^/go/tlcar-race-story-tg/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=telegram&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race-story
 </IfModule>
