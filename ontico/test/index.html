@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Проверка на iPhone</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <div class="kicker">Ontico · карты МШУ «Сколково»</div>
+      <h1>Проверка на iPhone</h1>
+    </div>
+    <div id="who" class="who" hidden></div>
+  </div>
+</header>
+
+<main id="app">
+  <section id="gate" class="card gate" hidden>
+    <h2>Нужна личная ссылка</h2>
+    <p>Страница закрыта. Откройте ссылку, которую прислал Дмитрий, — она сама вас впустит.</p>
+    <p id="gate-err" class="err" hidden></p>
+  </section>
+
+  <div id="main" hidden>
+    <section class="card intro">
+      <p>Короткий смоук: открывается ли всё и можно ли этим пользоваться. По каждому пункту отметьте <b>ОК</b> или <b>Проблема</b> — отдельно в&nbsp;Safari и во встроенном браузере Telegram (люди будут заходить из чатов). Если что-то не так — скрин или запись экрана (Пункт управления → Запись экрана) и пара слов.</p>
+      <p class="hot">Если страница сама перезагрузилась или написала «Произошла ошибка» — это самое важное, обязательно напишите.</p>
+      <div id="progress" class="progress"></div>
+    </section>
+
+    <section class="card" id="device-card">
+      <h2><span class="num">0</span> Ваш телефон</h2>
+      <div class="device">
+        <label>Модель <input id="dev-model" placeholder="iPhone 13" maxlength="80"></label>
+        <label>Версия iOS <input id="dev-ios" placeholder="17.5" maxlength="40"></label>
+        <button id="dev-save" class="btn">Сохранить</button>
+      </div>
+      <p id="dev-hint" class="muted small"></p>
+    </section>
+
+    <div id="cases"></div>
+
+    <section class="card" id="thread-general">
+      <h2><span class="num">💬</span> Общий чат</h2>
+      <p class="muted small">Всё, что не про конкретный пункт: вопросы, общие впечатления.</p>
+      <div class="thread" data-thread="general"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><button id="logout" class="link" hidden>Выйти</button></footer>
+
+<template id="tpl-case">
+  <section class="card case">
+    <h2><span class="num"></span> <span class="title"></span></h2>
+    <a class="btn open" target="_blank" rel="noopener">Открыть ↗</a>
+    <ul class="checks"></ul>
+    <div class="marks"></div>
+    <div class="thread"></div>
+  </section>
+</template>
+
+<script src="app.js?v=2" defer></script>
+</body>
+</html>

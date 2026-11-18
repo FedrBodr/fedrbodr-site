@@ -13,3 +13,7 @@ photo_2024-08-19_17-14-57.jpg
 
 # Локальные макеты visual companion
 .superpowers/
+
+# Живые данные страницы проверки Ontico — только на хостинге
+ontico/test/data/*
+!ontico/test/data/.htaccess
