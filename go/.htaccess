@@ -50,4 +50,20 @@
   RedirectMatch 302 ^/go/tlcar-map-li/?$ https://fedrbodr.com/teamlead-2026/?utm_source=linkedin&utm_medium=social&utm_campaign=tl-car-1109&utm_content=map
   RedirectMatch 302 ^/go/tlcar-race-li/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=linkedin&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race
   RedirectMatch 302 ^/go/tlcar-race-story-tg/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=telegram&utm_medium=social&utm_campaign=tl-car-1109&utm_content=race-story
+  RedirectMatch 302 ^/go/res-tl-tg/?$ https://fedrbodr.com/teamlead-2026/?utm_source=telegram&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-tl
+  RedirectMatch 302 ^/go/res-hl-tg/?$ https://fedrbodr.com/highload-2026/?utm_source=telegram&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-hl
+  RedirectMatch 302 ^/go/res-race-tg/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=telegram&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=race
+  RedirectMatch 302 ^/go/res-tl-max/?$ https://fedrbodr.com/teamlead-2026/?utm_source=max&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-tl
+  RedirectMatch 302 ^/go/res-hl-max/?$ https://fedrbodr.com/highload-2026/?utm_source=max&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-hl
+  RedirectMatch 302 ^/go/res-race-max/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=max&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=race
+  RedirectMatch 302 ^/go/res-tl-vk/?$ https://fedrbodr.com/teamlead-2026/?utm_source=vk&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-tl
+  RedirectMatch 302 ^/go/res-hl-vk/?$ https://fedrbodr.com/highload-2026/?utm_source=vk&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-hl
+  RedirectMatch 302 ^/go/res-race-vk/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=vk&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=race
+  RedirectMatch 302 ^/go/res-tl-vkg/?$ https://fedrbodr.com/teamlead-2026/?utm_source=vk&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-tl-group
+  RedirectMatch 302 ^/go/res-hl-vkg/?$ https://fedrbodr.com/highload-2026/?utm_source=vk&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-hl-group
+  RedirectMatch 302 ^/go/res-race-vkg/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=vk&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=race-group
+  RedirectMatch 302 ^/go/res-tl-li/?$ https://fedrbodr.com/teamlead-2026/?utm_source=linkedin&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-tl
+  RedirectMatch 302 ^/go/res-hl-li/?$ https://fedrbodr.com/highload-2026/?utm_source=linkedin&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=map-hl
+  RedirectMatch 302 ^/go/res-race-li/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=linkedin&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=race
+  RedirectMatch 302 ^/go/res-race-story-tg/?$ https://fedrbodr.com/teamlead-2026/play/race/?utm_source=telegram&utm_medium=social&utm_campaign=results-ontico-1125&utm_content=race-story
 </IfModule>
