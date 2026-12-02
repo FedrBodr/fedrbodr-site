@@ -54,7 +54,8 @@ test('examples keep checkable links: Ontico games first, then the festival map a
   const examples = sectionOf('examples');
   const order = [...examples.matchAll(/data-case="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(order, ['teamlead', 'prostranstvo', 'ksy']);
-  assert.match(examples, /href="\/teamlead-2026\/play\/kofemen\/"/);
+  assert.match(examples, /href="\/teamlead-2026\/play\/arena\/"/);
+  assert.doesNotMatch(html, /kofemen|кофемен|bomber|бомбер/i, 'the bomber game is off the site (owner 02.12)');
   assert.match(examples, /href="\/teamlead-2026\/"/);
   assert.match(examples, /HighLoad\+\+ 2026/);
   assert.match(examples, /href="https:\/\/ksy-store\.ru\/"/);
