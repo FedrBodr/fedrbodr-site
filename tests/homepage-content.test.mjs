@@ -61,7 +61,9 @@ test('examples keep checkable links: Ontico games first, then the festival map a
   assert.match(examples, /href="https:\/\/ksy-store\.ru\/"/);
   assert.match(examples, /href="\/chicano-day\/"/);
   assert.match(examples, /href="\/prostranstvo\/"/);
-  assert.match(examples, /от 30 000 ₽/);
+  assert.match(examples, /data-ru="[^"]*от 70 000 ₽/);
+  assert.match(examples, /data-en="[^"]*₽70,000/);
+  assert.doesNotMatch(html, /30[\s,]000/, 'the map price is from 70 000 ₽');
 });
 
 test('robots and sitemap exist with canonical URL', () => {
