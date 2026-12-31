@@ -61,9 +61,14 @@ test('examples keep checkable links: Ontico games first, then the festival map a
   assert.match(examples, /href="https:\/\/ksy-store\.ru\/"/);
   assert.match(examples, /href="\/chicano-day\/"/);
   assert.match(examples, /href="\/prostranstvo\/"/);
-  assert.match(examples, /data-ru="[^"]*от 70 000 ₽/);
-  assert.match(examples, /data-en="[^"]*₽70,000/);
-  assert.doesNotMatch(html, /30[\s,]000/, 'the map price is from 70 000 ₽');
+  assert.match(examples, /data-ru="[^"]*от 90 000 ₽/);
+  assert.match(examples, /data-en="[^"]*₽90,000/);
+  assert.doesNotMatch(html, /[37]0[\s,]000/, 'the map price is from 90 000 ₽');
+});
+
+test('llms.txt gives the same map price as the home page', () => {
+  const llms = readFileSync(new URL('../llms.txt', import.meta.url), 'utf8');
+  assert.match(llms, /pricing\.md\): от 90 000 ₽/);
 });
 
 test('robots and sitemap exist with canonical URL', () => {
