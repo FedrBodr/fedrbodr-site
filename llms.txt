@@ -4,7 +4,7 @@
 
 ## Услуги
 - [Разработка интерактивной карты под ключ](https://fedrbodr.com/interactive-map/): сравнение способов (конструктор, своя разработка, студия), этапы, сроки, частые вопросы
-- [Цены в markdown](https://fedrbodr.com/interactive-map/pricing.md): от 70 000 ₽
+- [Цены в markdown](https://fedrbodr.com/interactive-map/pricing.md): от 90 000 ₽
 - [Пространство — 3D-карты площадок и событий](https://fedrbodr.com/prostranstvo/)
 
 ## Примеры
